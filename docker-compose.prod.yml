@@ -4,15 +4,14 @@
 # Requires strong secrets in .env (AUTH_SECRET_KEY, DEV_MASTER_PASSWORD unset, etc.)
 
 services:
+  # An empty list alone would be merged with the base file's ports and remove nothing.
   db:
-    ports: []
+    ports: !reset []
 
   cache:
-    ports: []
+    ports: !reset []
 
   api:
-    ports:
-      - "8002:8000"
     environment:
       ENVIRONMENT: production
       DEV_MASTER_ENABLED: "false"

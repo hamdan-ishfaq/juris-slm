@@ -1,5 +1,8 @@
 name: jurisguard
 
+# Published ports listen on this machine only (127.0.0.1). The database holds every document and Redis has no password,
+# so neither may be reachable from the network. For other machines, use the offline override's reverse proxy.
+
 # Shared by the worker, worker-reviews and beat services.
 x-worker: &worker
   image: jurisguard-worker
@@ -53,7 +56,7 @@ services:
       POSTGRES_PASSWORD: juris_password
       POSTGRES_DB: juris_db
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -65,7 +68,7 @@ services:
   cache:
     image: redis:7-alpine
     ports:
-      - "6380:6379"
+      - "127.0.0.1:6380:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -77,7 +80,7 @@ services:
     container_name: juris-ollama
     profiles: ["ollama"]
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
@@ -120,7 +123,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - "8002:8000"
+      - "127.0.0.1:8002:8000"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -218,7 +221,7 @@ services:
       RERANKER_MODEL_PATH: /app/data/models/reranker
       SUPPORT_MODEL_PATH: /app/data/models/support-nli
     ports:
-      - "8003:8000"
+      - "127.0.0.1:8003:8000"
     volumes:
       - ./backend/src:/app/src
       - ./data:/app/data
