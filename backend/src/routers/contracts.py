@@ -17,6 +17,7 @@ from contract_schemas import (
 )
 from db import ClauseAnnotation, DocumentVersion, MatterDocument, User, get_db
 from deps import get_current_user, require_matter_access
+from services.ml_executor import run_blocking
 from services.audit_log import log_audit
 from services.contract_workspace import ensure_initial_version, get_latest_version, save_new_version
 from services.export_docx import build_docx_bytes
@@ -182,7 +183,7 @@ async def export_docx(
         await db.execute(select(ClauseAnnotation).where(ClauseAnnotation.document_id == document_id))
     ).scalars().all()
     await db.commit()
-    data = build_docx_bytes(
+    data = await run_blocking(build_docx_bytes,
         filename=doc.filename,
         content=version.content_text,
         clauses=version.clauses or [],

@@ -50,6 +50,20 @@ class GpuBusy(Exception):
         self.in_system = in_system
 
 
+def _vllm_selected() -> bool:
+    return settings.llm_provider.strip().lower() == "vllm"
+
+
+def queue_limit() -> int:
+    """How many interactive requests may be in the system. vLLM has its own limit: it batches, so it takes more."""
+    return settings.vllm_queue_limit if _vllm_selected() else settings.gpu_queue_limit
+
+
+def parallel() -> int:
+    """How many requests the model server runs at once, for the retry-time estimate."""
+    return settings.vllm_max_concurrency if _vllm_selected() else settings.ollama_num_parallel
+
+
 def _client():
     import redis
 
@@ -58,8 +72,8 @@ def _client():
 
 def retry_after_seconds(in_system: int) -> int:
     """Time until a slot is likely free: the requests ahead, served one per mean answer time per parallel slot."""
-    parallel = max(settings.ollama_num_parallel, 1)
-    wait = math.ceil((in_system - settings.gpu_queue_limit + 1) * settings.gpu_mean_answer_seconds / parallel)
+    slots = max(parallel(), 1)
+    wait = math.ceil((in_system - queue_limit() + 1) * settings.gpu_mean_answer_seconds / slots)
     return min(max(wait, 1), 120)
 
 
@@ -76,7 +90,7 @@ def admit(*, force: bool = False) -> tuple[str | None, int]:
     now = time.time()
     try:
         n = int(_client().eval(_ADMIT, 1, KEY, now - settings.gpu_slot_stale_seconds,
-                               -1 if force else settings.gpu_queue_limit, now, ticket))
+                               -1 if force else queue_limit(), now, ticket))
     except Exception:
         logger.warning("GPU gate unavailable; admitting without a limit", exc_info=True)
         return None, 0
@@ -86,7 +100,7 @@ def admit(*, force: bool = False) -> tuple[str | None, int]:
 
 
 def wait_estimate_seconds(ahead: int) -> int:
-    return math.ceil(ahead * settings.gpu_mean_answer_seconds / max(settings.ollama_num_parallel, 1))
+    return math.ceil(ahead * settings.gpu_mean_answer_seconds / max(parallel(), 1))
 
 
 def release(ticket: str | None) -> None:
@@ -131,6 +145,9 @@ async def yield_to_interactive() -> float:
     if _LANE.get() != "background" or not settings.gpu_gate_enabled:
         return 0.0
     started = time.monotonic()
-    while interactive_in_system() and time.monotonic() - started < settings.gpu_background_max_wait_seconds:
+    # The Redis read runs on a thread so a slow Redis cannot stall the event loop.
+    while await asyncio.to_thread(interactive_in_system) and (
+        time.monotonic() - started < settings.gpu_background_max_wait_seconds
+    ):
         await asyncio.sleep(settings.gpu_background_poll_seconds)
     return time.monotonic() - started

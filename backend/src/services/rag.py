@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import json
 import re
 import time
@@ -20,7 +19,8 @@ from services.law_graph import expand_with_links
 from services.hyde import generate_hypothetical_document
 from services.llm_client import active_model_name, generate_rag
 from services.metrics import FIRST_TOKEN_SECONDS
-from services.query_cache import get_cached_answer, set_cached_answer
+from services.ml_executor import run_blocking
+from services.query_cache import get_cached_answer_async, set_cached_answer_async
 from services.tracing import collect_stage_times, trace_rag_step
 from services.document_routing import focus_question, naming_clause, route_to_document
 from services.query_decompose import decompose_for_compare, decompose_general
@@ -84,11 +84,12 @@ def _answer_uses_context(
     *,
     chunk_vectors: list[np.ndarray] | None = None,
     min_overlap: int = 6,
+    answer_vector: np.ndarray | None = None,
 ) -> bool:
     """True when the answer is close to a retrieved chunk (bge-m3 cosine) or shares enough words with the context.
 
     The chunks' stored vectors are reused, so only the answer is embedded: embedding the chunks again took about 3.5 s
-    on the CPU for every question.
+    on the CPU for every question. Request code passes ``answer_vector``, embedded off the event loop (see _finish).
     """
     if _is_model_refusal(answer):
         return False
@@ -96,7 +97,8 @@ def _answer_uses_context(
         return False
 
     if chunk_vectors:
-        answer_vector = embed_texts([answer[:1500]])[0]
+        if answer_vector is None:
+            answer_vector = embed_texts([answer[:1500]])[0]
         sims = [
             float(np.dot(answer_vector, vector) / (np.linalg.norm(answer_vector) * np.linalg.norm(vector)))
             for vector in chunk_vectors
@@ -283,12 +285,12 @@ def _average_vectors(vectors: list[np.ndarray]) -> np.ndarray:
 _QUESTION_VECTORS: dict[str, np.ndarray] = {}
 
 
-def _question_vector(question: str) -> np.ndarray:
+async def _question_vector(question: str) -> np.ndarray:
     """The question's embedding, kept briefly so the cache lookup and retrieval share one CPU embedding."""
     if question not in _QUESTION_VECTORS:
         if len(_QUESTION_VECTORS) >= 64:
             _QUESTION_VECTORS.pop(next(iter(_QUESTION_VECTORS)))
-        _QUESTION_VECTORS[question] = embed_texts([question])[0]
+        _QUESTION_VECTORS[question] = (await run_blocking(embed_texts, [question]))[0]
     return _QUESTION_VECTORS[question]
 
 
@@ -298,10 +300,10 @@ async def _embed_query(question: str, *, use_hyde: bool) -> tuple[np.ndarray, st
         question
     )
     if not hyde_on:
-        return _question_vector(question), question
+        return await _question_vector(question), question
 
     hypo = await generate_hypothetical_document(question)
-    vectors = embed_texts([question, hypo])
+    vectors = await run_blocking(embed_texts, [question, hypo])
     return _average_vectors(vectors), hypo
 
 
@@ -473,9 +475,9 @@ async def _retrieve_and_rank(
                 # Reordering helped on English statutes, and hurt on contracts and German. Every
                 # question still needs scores for the confidence gate. See docs/DECISIONS.md, D-004, D-006.
                 if (include_law or has_legal_reference(q)) and not looks_german(q):
-                    ranked = rerank(q, hits, top_k=settings.rag_rerank_k)
+                    ranked = await run_blocking(rerank, q, hits, top_k=settings.rag_rerank_k)
                 else:
-                    ranked = score_hits(q, hits[: settings.rag_rerank_k])
+                    ranked = await run_blocking(score_hits, q, hits[: settings.rag_rerank_k])
         except Exception as exc:
             print(f"Rerank skipped ({exc}); using retrieval order")
             ranked = hits[: settings.rag_rerank_k]
@@ -648,8 +650,8 @@ async def _prepare(
     cache_org = str(user.org_id) if user is not None and user.org_id else None
     cached = None
     if not skip_cache and use_law_corpus and not document_id:
-        cached = get_cached_answer(question, use_law_corpus=True, document_id=None, org_id=cache_org,
-                                   vector_fn=lambda: _question_vector(question))
+        cached = await get_cached_answer_async(question, use_law_corpus=True, document_id=None, org_id=cache_org,
+                                               embed=lambda: _question_vector(question))
     if cached:
         return {"result": {**cached, "cached": True}}
 
@@ -747,7 +749,10 @@ async def _finish(
         with trace_rag_step("grounding"):
             chunk_ids = [hit["id"] for hit in ranked[:5] if hit.get("id") is not None]
             chunk_vectors = await _stored_vectors(db, chunk_ids) if chunk_ids else []
-            grounded = await asyncio.to_thread(_answer_uses_context, answer, context, chunk_vectors=chunk_vectors)
+            answer_vector = None
+            if chunk_vectors and answer.strip() and not _is_model_refusal(answer):
+                answer_vector = (await run_blocking(embed_texts, [answer[:1500]]))[0]
+            grounded = _answer_uses_context(answer, context, chunk_vectors=chunk_vectors, answer_vector=answer_vector)
     if (
         refused
         or not grounded
@@ -768,9 +773,9 @@ async def _finish(
         "answer_mode": answer_mode,
     }
     if use_law_corpus and not document_id:
-        set_cached_answer(question, use_law_corpus=True, document_id=None, payload=result,
-                          org_id=prepared.get("cache_org"),
-                          vector_fn=lambda: _question_vector(question))
+        await set_cached_answer_async(question, use_law_corpus=True, document_id=None, payload=result,
+                                      org_id=prepared.get("cache_org"),
+                                      embed=lambda: _question_vector(question))
     return result
 
 
