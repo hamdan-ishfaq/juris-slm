@@ -36,6 +36,7 @@ x-worker: &worker
     TRANSFORMERS_OFFLINE: "1"
     EMBEDDING_MODEL_PATH: /app/data/models/bge-m3
     RERANKER_MODEL_PATH: /app/data/models/reranker
+    SUPPORT_MODEL_PATH: /app/data/models/support-nli
   extra_hosts:
     - "host.docker.internal:host-gateway"
   volumes:
@@ -162,6 +163,7 @@ services:
       TRANSFORMERS_OFFLINE: "1"
       EMBEDDING_MODEL_PATH: /app/data/models/bge-m3
       RERANKER_MODEL_PATH: /app/data/models/reranker
+      SUPPORT_MODEL_PATH: /app/data/models/support-nli
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -214,6 +216,7 @@ services:
       TRANSFORMERS_OFFLINE: "1"
       EMBEDDING_MODEL_PATH: /app/data/models/bge-m3
       RERANKER_MODEL_PATH: /app/data/models/reranker
+      SUPPORT_MODEL_PATH: /app/data/models/support-nli
     ports:
       - "8003:8000"
     volumes:

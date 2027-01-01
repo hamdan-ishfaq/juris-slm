@@ -257,6 +257,7 @@ def hf_snapshot(
     *,
     allow_patterns: list[str] | None = None,
     ignore_patterns: list[str] | None = None,
+    revision: str | None = None,
 ) -> Path:
     """Download a HuggingFace repo with per-file tqdm progress and retries."""
     from huggingface_hub import snapshot_download
@@ -273,6 +274,7 @@ def hf_snapshot(
     def _do() -> Path:
         path = snapshot_download(
             repo_id=repo_id,
+            revision=revision,
             local_dir=str(local_dir),
             allow_patterns=allow_patterns,
             ignore_patterns=ignore_patterns,
@@ -758,6 +760,16 @@ def _model_reranker() -> None:
     )
 
 
+def _model_support_nli() -> None:
+    """The support check's NLI model (MIT licence), as ONNX. The revision is the one measured in D-023."""
+    hf_snapshot(
+        "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+        MODELS / "support-nli",
+        allow_patterns=["config.json", "onnx/model.onnx", "onnx/tokenizer.json"],
+        revision="0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+    )
+
+
 def _model_phi35_ollama() -> None:
     """Pull Phi-3.5-mini for local inference via Ollama (~2.3 GB)."""
     ollama_pull("phi3.5")
@@ -782,6 +794,9 @@ MODEL_REGISTRY: dict[str, ModelSpec] = {
     "bge-m3": ModelSpec("bge-m3", "BAAI/bge-m3 embeddings", "~2.2 GB (PyTorch only)", _model_bge_m3),
     "reranker": ModelSpec(
         "reranker", "ms-marco MiniLM reranker", "~84 MB", _model_reranker
+    ),
+    "support-nli": ModelSpec(
+        "support-nli", "MiniLM NLI support check (ONNX)", "~445 MB", _model_support_nli
     ),
     "phi35-ollama": ModelSpec(
         "phi35-ollama", "Phi-3.5-mini via Ollama (inference)", "~2.3 GB", _model_phi35_ollama

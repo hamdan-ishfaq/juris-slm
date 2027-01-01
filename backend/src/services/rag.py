@@ -28,6 +28,7 @@ from services.query_enhance import adaptive_use_hyde, crag_rewrite_query
 from services.reranker import rerank, score_hits
 from services.rrf import rrf_merge
 from services.security import check_injection
+from services.support_check import MARK, check_answer
 from services.vector_store import (
     cited_provisions,
     has_legal_reference,
@@ -588,7 +589,8 @@ def _history_block(history: list[dict[str, str]] | None) -> str:
     lines = []
     for m in history[-12:]:
         role = "User" if m["role"] == "user" else "Assistant"
-        lines.append(f"{role}: {m['content'][:800]}")
+        # The support check's marks are for the reader; left in, the model could copy them into its next answer.
+        lines.append(f"{role}: {m['content'].replace(f' {MARK}', '')[:800]}")
     return "Prior conversation:\n" + "\n".join(lines) + "\n\n"
 
 
@@ -739,8 +741,9 @@ async def _finish(
     use_law_corpus: bool,
     document_id: str | None,
 ) -> dict:
-    """Everything after generation: grounding and citation checks, the extractive fallback, and the cache."""
+    """Everything after generation: grounding, citation and support checks, the extractive fallback, and the cache."""
     context, sources, ranked = prepared["context"], prepared["sources"], prepared["ranked"]
+    draft = answer
     answer_mode = ANSWER_LLM
     needs_article = bool(re.search(r"\bgdpr\b|article\s+\d", question, re.IGNORECASE))
     refused = _is_model_refusal(answer)
@@ -765,12 +768,21 @@ async def _finish(
         with trace_rag_step("verify"):
             answer, _ = verify_citations(answer, sources, hits=ranked)
 
+    # Support marks are not a change to the drafted wording, so decide that before adding them.
+    draft_changed = answer != draft
+    support = None
+    if answer_mode == ANSWER_LLM:  # quoted text needs no check
+        with trace_rag_step("support"):
+            answer, support = await run_blocking(check_answer, answer, sources, ranked)
+
     result = {
         "answer": answer,
         "model": active_model_name(),
         "sources": sources,
         "cached": False,
         "answer_mode": answer_mode,
+        "support": support,
+        "draft_changed": draft_changed,
     }
     if use_law_corpus and not document_id:
         await set_cached_answer_async(question, use_law_corpus=True, document_id=None, payload=result,
@@ -850,6 +862,7 @@ async def answer_question_stream(
                             FIRST_TOKEN_SECONDS.observe(time.perf_counter() - started)
                         draft += chunk
                         yield {"type": "token", "content": chunk}
+                yield {"type": "checking"}
                 result = await _finish(
                     db, question, draft, prepared, use_law_corpus=use_law_corpus, document_id=document_id
                 )
@@ -863,7 +876,8 @@ async def answer_question_stream(
         "cached": bool(result.get("cached")),
         # A semantic hit answers a different, similar question; the UI says which (D-022).
         "cache_match": result.get("cache_match"),
-        "replaced": bool(draft) and result["answer"] != draft,
+        "replaced": bool(draft) and result.get("draft_changed", False),
+        "support": result.get("support"),
         "timings_ms": {stage: round(ms, 1) for stage, ms in times.items()},
     }
 

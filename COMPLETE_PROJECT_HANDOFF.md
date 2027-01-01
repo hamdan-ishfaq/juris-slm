@@ -55,7 +55,7 @@ Legal teams often can't send client documents to a cloud AI service. JurisGuard 
 for that case. It answers questions over EU and German law (GDPR, BGB, BDSG, EU AI Act) and over uploaded contracts,
 cites its sources, and runs with no outbound network on one consumer GPU.
 
-- **Research chat** over the law corpus, streamed, with sources and citation-checked answers (support isn't checked).
+- **Research chat** over the law corpus, streamed, with sources and citation-checked answers. Optional, off by default: marks on statements without found support (a weak check, D-023).
 - **Matter workspace**: upload contracts, ask about one document, compare documents, export reports.
 - **Gap analysis** of a contract: a checklist review, one search and one schema-held model call per clause type, the quote
   checked against the text (D-017).
@@ -201,7 +201,8 @@ pairs from the unused train split, scored once (`eval/reports/nli_flags_2026-11/
 | MiniLM, each span | 10.5% [7.0, 15.5] | 45.5% [38.8, 52.4] | 53 ms | upper bound 0.5 points over 15% |
 | Qwen3 8B as judge | 33.5% [27.3, 40.3] | 95.5% [91.7, 97.6] | 0.53 s (GPU) | a third of correct claims flagged |
 
-No flag was added (D-019). MiniLM per span is the candidate for a larger pre-registered re-test.
+No flag was added then (D-019). A later mark-only check was added on request and is weak: 29.0% of contradicted and
+7.6% of supported statements marked (D-023, `eval/reports/support_2027-01/`).
 
 ### Capacity, admission and caching (Phase 12)
 
@@ -273,7 +274,7 @@ Latest, on the main stack (2026-11-15, after Phase 12): unit 268 passed, API end
 | Keyword search only helps questions citing a provision | Others rely on vector search alone (D-002) |
 | About 8% of answerable contract questions are refused | Mini set dev split |
 | No retrieval-based refusal for German questions | Out-of-scope German questions rely on the LLM |
-| Answers aren't checked for support | A fluent wrong answer on the right topic gets through; a tested flag came 0.5 points short of its false-flag bound and caught only 45.5% of contradictions anyway (D-019) |
+| Nothing reliable checks that a source supports the answer | A fluent wrong answer on the right topic gets through; the optional per-statement check marks only 29.0% of contradicted claims, so it is off (D-023) |
 | Hidden instructions in documents can still work | 1 of 120 BIPIA attacks: a reply in French |
 | The input guard doesn't stop prompt injection | It only blocks plain attempts at the model's instructions |
 | A chosen document is never refused for weak retrieval | Whether the model declines is unmeasured (D-012) |
@@ -773,10 +774,11 @@ Full entries in `docs/DECISIONS.md` (append-only).
 | D-016 | A rule-parsed citation graph over the law corpus, in place of dlg.py |
 | D-017 | A fixed-plan checklist review as the gap-analysis agent |
 | D-018 | A read-only MCP server as its own service behind one hashed bearer token |
-| D-019 | No support flag yet: no option met the pre-registered rule |
+| D-019 | No support flag yet: no option met the pre-registered rule (superseded by D-023) |
 | D-020 | Keep one Ollama slot; two were slower at every load |
 | D-021 | Keep Ollama's FIFO queue, tell users their place, cap overload, let users go first |
 | D-022 | Serve rewordings from the cache only for the same cited provisions |
+| D-023 | Ship the support check switched off; it marks, and removes nothing |
 
 ---
 
@@ -842,7 +844,7 @@ out loud, and the report it comes from. If a number isn't here, don't quote it.
 | First streamed token | about 0.4 s after retrieval | Model-comparison harness, 30 questions | Measured on the model call, not end to end in the UI | `models/comparison.md` |
 | Cache hit | 37 ms | A repeated question | Exact repeats; rewordings with the same cited provisions take about 0.1 s (Capacity and caching below) | `llm_latency_2026-11/cache_hit_latency.json` |
 | Cold start | about 4.5 s, from 130 s | First question after a restart, model loaded at startup | One measurement each; separate from answer time | D-003, `llm_latency_2026-11/` |
-| Answer checks | Cited articles must appear in the sources; the answer must be on their topic | Every answer; the UI says what isn't checked | The relevance check passes 99.1% of claims the contract contradicts, so answers aren't checked for support | `grounding_2026-11/contractnli_check.md`, D-014 |
+| Answer checks | Cited articles must appear in the sources; the answer must be on their topic; optionally, statements with no found support are marked (off by default) | English only for the support mark; the UI says what it misses | The relevance check passes 99.1% of contradicted claims; the mark catches 29.0% of them | `grounding_2026-11/contractnli_check.md`, `support_2027-01/`, D-014, D-023 |
 | A support flag | Not added; best fast option MiniLM: 10.5% false flags [7.0, 15.5], 45.5% of contradictions caught, 53 ms a claim | 600 held-out ContractNLI pairs, threshold from dev, rule fixed in advance | Missed the 15% bound by 0.5 points, and even then caught under half of contradictions; English only; a negative result, published as one | `nli_flags_2026-11/`, D-019 |
 
 ### Capacity and caching
