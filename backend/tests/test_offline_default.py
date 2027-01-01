@@ -87,3 +87,29 @@ def test_frontend_loads_no_font_or_asset_from_another_host():
         assert "googleapis" not in text, rel
         assert "gstatic" not in text, rel
         assert "http://" not in text and "https://" not in text, rel
+
+
+def test_cloud_call_is_refused_without_opt_in(monkeypatch):
+    """The worker skips the API's startup check, so the client itself must refuse before any request is made."""
+    import asyncio
+
+    import httpx
+    import pytest
+    from services import llm_client
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("a network client was created")
+
+    monkeypatch.setattr(llm_client.settings, "llm_provider", "openrouter")
+    monkeypatch.setattr(llm_client.settings, "openrouter_api_key", "sk-test")
+    monkeypatch.setattr(llm_client.settings, "cloud_llm_opt_in", False)
+    monkeypatch.setattr(httpx, "AsyncClient", no_network)
+
+    async def drain():
+        async for _ in llm_client._openrouter_generate_stream([{"role": "user", "content": "x"}]):
+            pass
+
+    with pytest.raises(RuntimeError, match="CLOUD_LLM_OPT_IN"):
+        asyncio.run(llm_client._openrouter_generate([{"role": "user", "content": "x"}]))
+    with pytest.raises(RuntimeError, match="CLOUD_LLM_OPT_IN"):
+        asyncio.run(drain())

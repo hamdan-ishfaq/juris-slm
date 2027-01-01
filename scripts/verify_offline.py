@@ -139,14 +139,14 @@ def exec_in(service: str, python_code: str, timeout: int = 60) -> subprocess.Com
 
 
 def egress_probe_code(target: str) -> str:
-    # Exit 0 only if the connection succeeded. Any error (refused, timeout, DNS failure) exits 1.
+    # Prints BLOCKED only from inside the container, so a container that is not running cannot pass the check.
     return (
         "import sys, urllib.request\n"
         "try:\n"
         f"    urllib.request.urlopen({target!r}, timeout=8)\n"
         "    sys.exit(0)\n"
         "except Exception as exc:\n"
-        "    print(type(exc).__name__, exc)\n"
+        "    print('BLOCKED', type(exc).__name__, exc)\n"
         "    sys.exit(1)\n"
     )
 
@@ -158,12 +158,12 @@ def dns_probe_code(name: str) -> str:
         f"    socket.gethostbyname({name!r})\n"
         "    sys.exit(0)\n"
         "except OSError as exc:\n"
-        "    print(exc)\n"
+        "    print('BLOCKED', exc)\n"
         "    sys.exit(1)\n"
     )
 
 
-def runtime_checks(question_email: str | None, question_password: str | None) -> None:
+def runtime_checks(question_email: str | None, question_password: str | None, skip_question: bool = False) -> None:
     up = run([*COMPOSE, "--profile", "ollama", "up", "-d", "--build"], timeout=1200)
     report(up.returncode == 0, "offline stack starts", up.stderr.strip()[-300:])
     if up.returncode != 0:
@@ -173,10 +173,10 @@ def runtime_checks(question_email: str | None, question_password: str | None) ->
     for service in ("api", "worker"):
         for target in EGRESS_TARGETS:
             probe = exec_in(service, egress_probe_code(target))
-            report(probe.returncode != 0, f"{service} cannot reach {target}", probe.stdout.strip())
+            report(probe.stdout.startswith("BLOCKED"), f"{service} cannot reach {target}", (probe.stdout or probe.stderr).strip()[-200:])
         for name in EGRESS_DNS_NAMES:
             probe = exec_in(service, dns_probe_code(name))
-            report(probe.returncode != 0, f"{service} cannot resolve {name}", probe.stdout.strip())
+            report(probe.stdout.startswith("BLOCKED"), f"{service} cannot resolve {name}", (probe.stdout or probe.stderr).strip()[-200:])
 
     ollama = exec_in(
         "api",
@@ -185,6 +185,9 @@ def runtime_checks(question_email: str | None, question_password: str | None) ->
     )
     report(ollama.returncode == 0, "API reaches Ollama on the internal network", ollama.stderr.strip()[-200:])
 
+    if skip_question:
+        print("SKIPPED  a question gets an answer through the proxy (--skip-question: no model in this environment)")
+        return
     if not (question_email and question_password):
         report(False, "a question gets an answer through the proxy",
                "not run: set JURIS_PROOF_EMAIL and JURIS_PROOF_PASSWORD")
@@ -219,12 +222,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--static-only", action="store_true", help="run only the checks that need no Docker daemon")
     parser.add_argument("--build-frontend", action="store_true", help="run npm run build in frontend/ first")
+    parser.add_argument("--skip-question", action="store_true", help="skip the question; for CI, where no model is pulled")
     args = parser.parse_args()
 
     static_checks()
     frontend_checks(build=args.build_frontend)
     if not args.static_only:
-        runtime_checks(os.environ.get("JURIS_PROOF_EMAIL"), os.environ.get("JURIS_PROOF_PASSWORD"))
+        runtime_checks(os.environ.get("JURIS_PROOF_EMAIL"), os.environ.get("JURIS_PROOF_PASSWORD"), args.skip_question)
 
     if failures:
         print(f"\n{len(failures)} check(s) failed")
