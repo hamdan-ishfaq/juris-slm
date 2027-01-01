@@ -34,7 +34,7 @@ services:
       - uploads_data:/app/src/data/uploads
       - hf_cache:/home/juris/.cache/huggingface
 
-  worker:
+  worker: &worker
     environment:
       ENVIRONMENT: production
       LLM_PROVIDER: ollama
@@ -49,3 +49,7 @@ services:
       - ./data:/app/data
       - uploads_data:/app/src/data/uploads
       - hf_cache:/home/juris/.cache/huggingface
+
+  worker-reviews: *worker
+
+  beat: *worker

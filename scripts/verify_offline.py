@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 PROXY_URL = "http://localhost:8080"
 COMPOSE = ["docker", "compose", "-f", "docker-compose.yml", "-f", "docker-compose.offline.yml"]
-INTERNAL_SERVICES = ["db", "cache", "ollama", "api", "worker", "mcp"]
+INTERNAL_SERVICES = ["db", "cache", "ollama", "api", "worker", "worker-reviews", "beat", "mcp"]
 
 # Addresses the offline stack must never reach: a cloud LLM, a font host, a public IP and a plain HTTP site.
 EGRESS_TARGETS = [
@@ -170,7 +170,7 @@ def runtime_checks(question_email: str | None, question_password: str | None, sk
         return
     report(wait_for_proxy(), "proxy answers /health on the published port")
 
-    for service in ("api", "worker"):
+    for service in ("api", "worker", "worker-reviews", "beat"):
         for target in EGRESS_TARGETS:
             probe = exec_in(service, egress_probe_code(target))
             report(probe.stdout.startswith("BLOCKED"), f"{service} cannot reach {target}", (probe.stdout or probe.stderr).strip()[-200:])

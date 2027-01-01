@@ -103,6 +103,11 @@ class MatterDocument(Base):
     ingest_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
     ingest_error: Mapped[str | None] = mapped_column(Text, nullable=True)
     ocr_used: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Set by the worker (services/ingest_jobs.py): runs so far, who holds the document, and until when.
+    ingest_attempts: Mapped[int] = mapped_column(nullable=False, default=0, server_default=text("0"))
+    ingest_claim: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    ingest_lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ingest_queued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     uploaded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("NOW()"), default=lambda: datetime.now(timezone.utc)
     )

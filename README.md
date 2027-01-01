@@ -246,7 +246,8 @@ For local use with no cloud LLM, start from `.env.airgap.example`. Under Docker 
 
 On a 6 GB GPU the LLM takes the whole GPU, and embedding and reranking run on the CPU
 ([why](docs/DECISIONS.md)). Start Ollama like this, so a second model can't share the GPU and the LLM
-doesn't build up a cache in RAM. Allow about 5 GB of RAM for the API and worker.
+doesn't build up a cache in RAM. Allow about 7 GB of RAM for the API and the two workers
+(uploads, and contract reviews, which loads its own models at the first review).
 
 ```bash
 LLAMA_ARG_CACHE_RAM=0 OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 ollama serve

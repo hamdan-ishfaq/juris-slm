@@ -49,6 +49,22 @@ services:
       LLM_PROVIDER: ollama
       CLOUD_LLM_OPT_IN: "false"
 
+  worker-reviews:
+    networks: [internal]
+    extra_hosts: !reset []
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_PROVIDER: ollama
+      CLOUD_LLM_OPT_IN: "false"
+
+  beat:
+    networks: [internal]
+    extra_hosts: !reset []
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_PROVIDER: ollama
+      CLOUD_LLM_OPT_IN: "false"
+
   mcp:
     ports: !reset []
     networks: [internal]
