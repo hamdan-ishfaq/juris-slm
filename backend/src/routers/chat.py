@@ -178,6 +178,25 @@ async def chat_job_status(
     )
 
 
+class SlotStreamingResponse(StreamingResponse):
+    """Gives the GPU slot back when the response ends, also when the reader leaves.
+
+    Not in the generator: one that is waiting at a yield when the reader leaves, or never started, runs its
+    ``finally`` only when Python cleans it up, and the slot kept uploads waiting until it expired.
+    """
+
+    def __init__(self, content, *, ticket: str | None, **kwargs):
+        super().__init__(content, **kwargs)
+        self._ticket = ticket
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            # Not awaited: this task may already be cancelled, and release() handles its own errors.
+            asyncio.get_running_loop().run_in_executor(None, gpu_gate.release, self._ticket)
+
+
 @router.post("/stream")
 @limiter.limit("10/minute", exempt_when=rate_limit_exempt)
 async def chat_stream(
@@ -238,7 +257,5 @@ async def chat_stream(
         except Exception as exc:
             logger.exception("Chat stream failed")
             yield f"data: {json.dumps({'type': 'error', 'message': str(exc)[:200]})}\n\n"
-        finally:
-            await asyncio.to_thread(gpu_gate.release, ticket)
 
-    return StreamingResponse(event_gen(), media_type="text/event-stream")
+    return SlotStreamingResponse(event_gen(), ticket=ticket, media_type="text/event-stream")

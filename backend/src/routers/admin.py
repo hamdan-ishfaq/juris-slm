@@ -118,7 +118,8 @@ async def eval_status(user: User = Depends(require_role("org_admin", "owner"))):
     ]:
         if path.is_file():
             try:
-                metrics[name] = json.loads(path.read_text(encoding="utf-8"))
+                # An unmeasured figure is stored as NaN, which JSON has no value for: show it as missing.
+                metrics[name] = json.loads(path.read_text(encoding="utf-8"), parse_constant=lambda _: None)
             except (json.JSONDecodeError, OSError):
                 metrics[name] = None
     return {**_EVAL_STATUS, "reports": metrics}
