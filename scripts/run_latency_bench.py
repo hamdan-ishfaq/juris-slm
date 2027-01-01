@@ -189,7 +189,7 @@ def main() -> int:
         "results": results,
         "slo": slo,
         "slo_profile": "ollama" if is_ollama_eval() else "dev",
-        "llm_provider": os.environ.get("LLM_PROVIDER", "openrouter"),
+        "llm_provider": os.environ.get("LLM_PROVIDER", "ollama"),
         "ollama_model": os.environ.get("OLLAMA_MODEL", ""),
         "failures": failures,
     }

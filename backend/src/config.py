@@ -20,7 +20,9 @@ class Settings(BaseSettings):
     # took 83-90 s on the target machine, and the LLM has the GPU to itself (D-001). Ollama rejects "-1" without a unit.
     ollama_keep_alive: str = Field(default="-1m", validation_alias="OLLAMA_KEEP_ALIVE")
     llm_aux_provider: str = Field(default="ollama", validation_alias="LLM_AUX_PROVIDER")
-    llm_provider: str = Field(default="openrouter", validation_alias="LLM_PROVIDER")
+    llm_provider: str = Field(default="ollama", validation_alias="LLM_PROVIDER")
+    # Cloud LLM (OpenRouter) sends question and document text off the machine. It is refused unless this is true.
+    cloud_llm_opt_in: bool = Field(default=False, validation_alias="CLOUD_LLM_OPT_IN")
     graph_extraction_enabled: bool = Field(default=True, validation_alias="GRAPH_EXTRACTION_ENABLED")
     query_cache_enabled: bool = Field(default=True, validation_alias="QUERY_CACHE_ENABLED")
     query_cache_ttl_seconds: int = Field(default=3600, validation_alias="QUERY_CACHE_TTL_SECONDS")

@@ -83,6 +83,8 @@ def _rag_messages(context: str, question: str) -> list[dict[str, str]]:
 
 async def check_llm_reachable() -> tuple[bool, str]:
     if settings.llm_provider == "openrouter":
+        if not settings.cloud_llm_opt_in:
+            return False, "Cloud LLM is off (CLOUD_LLM_OPT_IN=false)"
         if not settings.openrouter_api_key:
             return False, "OPENROUTER_API_KEY not set"
         url = f"{settings.openrouter_base_url.rstrip('/')}/models"
@@ -150,7 +152,14 @@ async def generate_rag(context: str, question: str, *, max_attempts: int = 3) ->
         return await chat_with_model(_rag_messages(context, question), model=model, max_attempts=max_attempts)
 
 
+def _require_cloud_opt_in() -> None:
+    """Last gate before text leaves the machine. The worker and scripts never run the API's startup check."""
+    if not settings.cloud_llm_opt_in:
+        raise RuntimeError("Cloud LLM is off: set CLOUD_LLM_OPT_IN=true to allow LLM_PROVIDER=openrouter")
+
+
 async def _openrouter_generate(messages: list[dict[str, str]], *, max_attempts: int = 3) -> str:
+    _require_cloud_opt_in()
     if not settings.openrouter_api_key:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
@@ -194,6 +203,7 @@ async def _openrouter_generate(messages: list[dict[str, str]], *, max_attempts: 
 
 
 async def _openrouter_generate_stream(messages: list[dict[str, str]]):
+    _require_cloud_opt_in()
     if not settings.openrouter_api_key:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
     url = f"{settings.openrouter_base_url.rstrip('/')}/chat/completions"

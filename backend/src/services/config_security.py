@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ipaddress
+import logging
 import os
 from urllib.parse import urlparse
 
@@ -62,8 +63,27 @@ def validate_settings(cfg: Settings | None = None) -> None:
         if endpoint and not _is_local_host(endpoint):
             errors.append("OTEL_EXPORTER_OTLP_ENDPOINT must point at a collector on the local network in production")
 
+    # Cloud LLM is opt-in in every environment: a copied .env must not send documents off the machine by accident.
+    if s.llm_provider.strip().lower() == "openrouter" and not s.cloud_llm_opt_in:
+        errors.append(
+            "LLM_PROVIDER=openrouter sends question and document text to a cloud provider; "
+            "set CLOUD_LLM_OPT_IN=true to allow it, or use LLM_PROVIDER=ollama for offline use"
+        )
+
     if errors:
         raise RuntimeError("Insecure configuration:\n  - " + "\n  - ".join(errors))
+
+
+def warn_if_cloud_llm(cfg: Settings | None = None) -> None:
+    """Log one clear warning at startup when the cloud LLM is on."""
+    s = cfg or _settings
+    if s.llm_provider.strip().lower() == "openrouter" and s.cloud_llm_opt_in:
+        logging.getLogger("jurisguard.config").warning(
+            "CLOUD LLM ENABLED: question and document text are sent to %s (model %s). "
+            "Set LLM_PROVIDER=ollama and CLOUD_LLM_OPT_IN=false for fully offline use.",
+            s.openrouter_base_url,
+            s.openrouter_model,
+        )
 
 
 def is_admin_role(role: str) -> bool:

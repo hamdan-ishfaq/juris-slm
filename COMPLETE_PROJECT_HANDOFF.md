@@ -317,7 +317,9 @@ Documents uploaded before document names went into embeddings need re-embedding 
 | Process | Entry | Responsibility |
 |---|---|---|
 | api | `uvicorn main:app` | HTTP, sync and streamed chat, enqueue jobs |
-| worker | Celery, `backend/src/worker.py` | Document ingest, gap analysis, async chat, corpus ingest |
+| worker | Celery, `backend/src/worker.py`, queues `uploads` and `celery` | Document ingest, corpus ingest, async chat, stuck-document sweep |
+| worker-reviews | same image, queue `reviews` | Gap analysis |
+| beat | `celery beat` | Starts the stuck-document sweep every 5 minutes |
 | db | Postgres + pgvector | Users, matters, chunks and embeddings, audit, graph |
 | cache | Redis | Celery broker, answer cache, rate-limit keys |
 | ollama | Host process | Generator and aux model |
@@ -491,7 +493,7 @@ migration; add a forward one.
 
 Migration 019 removed the enterprise tables; 020 scoped corpus chunks; 021 added `document_descriptions` (one embedded
 description per document, written at ingest and deleted with the document, D-015); 022 added `law_provisions` and
-`law_references`, the citation graph, rebuilt from the shared statutes by `ingest_law.py` (`--graph-only` rebuilds it alone). Law files use fixed document UUIDs in
+`law_references`, the citation graph, rebuilt from the shared statutes by `ingest_law.py` (`--graph-only` rebuilds it alone). 023 added the ingest attempt, claim, lease and queued-at columns to `matter_documents` (§14). Law files use fixed document UUIDs in
 `backend/src/ingest_law.py` (`gdpr_en.txt` …110001, `bgb_en.txt` …110002, `bdsg_de.txt` …110003, `eu_ai_act_en.txt`
 …110004). **Law chunks indexed: 4,129** (re-chunked in Phase 6, from 4,172).
 
@@ -553,8 +555,18 @@ Env: `VITE_API_URL`, `VITE_DEV_EMAIL` / `VITE_DEV_PASSWORD`, `VITE_PORT`, `VITE_
 | `gap_analysis_task` | Gap workflow | Checklist review: per item a search inside the contract and one schema-held model call, 2 calls an item at most (D-017) |
 | `chat_task` | Async chat | Same pipeline as sync chat |
 | `ingest_corpus_task` | Corpus admin | Ingest an uploaded law source |
+| `sweep_documents_task` | beat, every 5 min | Queue stuck documents again, or fail them when out of attempts |
 
-A failed enqueue is logged and reported; earlier, bulk upload and corpus ingest reported success without queuing work.
+A failed enqueue is logged; for uploaded documents the sweep queues them again after 15 minutes.
+
+**Surviving a crash** (`services/ingest_jobs.py`, migration 023). `process_document_task` is acknowledged only when it
+ends. A worker claims a document with one `UPDATE` that stores a random token and a 120 s lease, which a heartbeat
+thread renews; a second delivery finds the claim and does nothing. Chunks, graph and the `processed` status commit in
+one transaction that matches on the token, so a superseded worker writes nothing. Temporary errors are retried up to
+3 times (after 30, 60 and 120 s); an unreadable file fails at once with a reason. A document gets at most 4 runs.
+Settings: `INGEST_LEASE_SECONDS`, `INGEST_RETRY_BASE_SECONDS`, `INGEST_PENDING_STALE_SECONDS`,
+`INGEST_SWEEP_INTERVAL_SECONDS`, `CELERY_VISIBILITY_TIMEOUT` (4 h; must exceed the longest job). Deploying: run
+`alembic upgrade head` (the API does on start) and start `worker-reviews` and `beat` with `worker`.
 Document ingest, gap analysis and corpus ingest run in the GPU gate's background lane: before each model call they wait
 while a user's question is in the system, up to 300 s a call. `chat_task` counts as a user's question. A finished corpus
 ingest bumps the cache's corpus version (D-021, D-022).

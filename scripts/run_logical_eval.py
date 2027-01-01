@@ -412,7 +412,7 @@ def main() -> int:
         "metrics": metrics,
         "errors": all_errors[:50],
         "api_mode": run_api,
-        "llm_provider": __import__("os").environ.get("LLM_PROVIDER", "openrouter"),
+        "llm_provider": __import__("os").environ.get("LLM_PROVIDER", "ollama"),
         "ollama_model": __import__("os").environ.get("OLLAMA_MODEL", ""),
     }
     save_report(Path(__file__).resolve().parents[1] / args.report, report)

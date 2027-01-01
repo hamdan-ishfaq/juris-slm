@@ -77,7 +77,7 @@ def main() -> int:
             "suite": "context_proxy",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "metrics": metrics,
-            "llm_provider": os.environ.get("LLM_PROVIDER", "openrouter"),
+            "llm_provider": os.environ.get("LLM_PROVIDER", "ollama"),
             "ollama_model": os.environ.get("OLLAMA_MODEL", ""),
             "timeout_seconds": chat_timeout(),
         },

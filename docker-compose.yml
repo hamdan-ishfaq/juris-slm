@@ -1,5 +1,43 @@
 name: jurisguard
 
+# Shared by the worker, worker-reviews and beat services.
+x-worker: &worker
+  image: jurisguard-worker
+  depends_on:
+    db:
+      condition: service_healthy
+    cache:
+      condition: service_healthy
+  env_file:
+    - .env
+  environment:
+    DATABASE_URL: postgresql+asyncpg://juris:juris_password@db:5432/juris_db
+    REDIS_URL: redis://cache:6379/0
+    OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+    OLLAMA_AUX_MODEL: ${OLLAMA_AUX_MODEL:-qwen2.5:3b}
+    LLM_AUX_PROVIDER: ${LLM_AUX_PROVIDER:-ollama}
+    LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+    CLOUD_LLM_OPT_IN: ${CLOUD_LLM_OPT_IN:-false}
+    OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    OPENROUTER_MODEL: ${OPENROUTER_MODEL:-microsoft/phi-4-mini-instruct}
+    OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+    GRAPH_EXTRACTION_ENABLED: ${GRAPH_EXTRACTION_ENABLED:-true}
+    QUERY_CACHE_ENABLED: ${QUERY_CACHE_ENABLED:-true}
+    TRACING_ENABLED: ${TRACING_ENABLED:-false}
+    # Models load from data/models only; never download at runtime.
+    HF_HUB_OFFLINE: "1"
+    TRANSFORMERS_OFFLINE: "1"
+    EMBEDDING_MODEL_PATH: /app/data/models/bge-m3
+    RERANKER_MODEL_PATH: /app/data/models/reranker
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - ./backend/src:/app/src
+    - ./data:/app/data
+    - uploads_data:/app/src/data/uploads
+    - hf_cache:/home/juris/.cache/huggingface
+
 services:
   db:
     image: pgvector/pgvector:pg15
@@ -61,7 +99,8 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
       OLLAMA_AUX_MODEL: ${OLLAMA_AUX_MODEL:-qwen2.5:3b}
       LLM_AUX_PROVIDER: ${LLM_AUX_PROVIDER:-ollama}
-      LLM_PROVIDER: ${LLM_PROVIDER:-openrouter}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      CLOUD_LLM_OPT_IN: ${CLOUD_LLM_OPT_IN:-false}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-microsoft/phi-4-mini-instruct}
       OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
@@ -94,44 +133,25 @@ services:
       - hf_cache:/home/juris/.cache/huggingface
     command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "/app/src"]
 
+  # Uploads, and the default queue (chat jobs, the sweep of stuck documents).
   worker:
+    <<: *worker
     build:
       context: ./backend
       dockerfile: Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-      cache:
-        condition: service_healthy
-    env_file:
-      - .env
-    environment:
-      DATABASE_URL: postgresql+asyncpg://juris:juris_password@db:5432/juris_db
-      REDIS_URL: redis://cache:6379/0
-      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
-      OLLAMA_AUX_MODEL: ${OLLAMA_AUX_MODEL:-qwen2.5:3b}
-      LLM_AUX_PROVIDER: ${LLM_AUX_PROVIDER:-ollama}
-      LLM_PROVIDER: ${LLM_PROVIDER:-openrouter}
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-microsoft/phi-4-mini-instruct}
-      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
-      GRAPH_EXTRACTION_ENABLED: ${GRAPH_EXTRACTION_ENABLED:-true}
-      QUERY_CACHE_ENABLED: ${QUERY_CACHE_ENABLED:-true}
-      TRACING_ENABLED: ${TRACING_ENABLED:-false}
-      # Models load from data/models only; never download at runtime.
-      HF_HUB_OFFLINE: "1"
-      TRANSFORMERS_OFFLINE: "1"
-      EMBEDDING_MODEL_PATH: /app/data/models/bge-m3
-      RERANKER_MODEL_PATH: /app/data/models/reranker
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    volumes:
-      - ./backend/src:/app/src
-      - ./data:/app/data
-      - uploads_data:/app/src/data/uploads
-      - hf_cache:/home/juris/.cache/huggingface
-    command: ["celery", "-A", "worker.celery_app", "worker", "--loglevel=info", "--pool=solo"]
+    command: ["celery", "-A", "worker.celery_app", "worker", "--loglevel=info", "--pool=solo", "-Q", "uploads,celery"]
+
+  # Long contract reviews, so that a review does not block uploads. It loads its own copy of the models.
+  worker-reviews:
+    <<: *worker
+    pull_policy: never  # uses the image built by "worker"
+    command: ["celery", "-A", "worker.celery_app", "worker", "--loglevel=info", "--pool=solo", "-Q", "reviews"]
+
+  # Starts the periodic sweep that re-queues stuck documents. Run exactly one.
+  beat:
+    <<: *worker
+    pull_policy: never
+    command: ["celery", "-A", "worker.celery_app", "beat", "--loglevel=info", "--schedule=/tmp/celerybeat-schedule"]
 
   # Read-only MCP server over the law corpus (D-018). It loads the embedding model, about 2 GB of RAM, so it only starts
   # with the "mcp" profile: make mcp-up.
