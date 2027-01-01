@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Awaitable, Callable
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,15 +49,20 @@ async def run_gap_analysis(
     document_id: uuid.UUID,
     user: User,
     baseline: str = "gdpr",
+    commit: Callable[[], Awaitable[None]] | None = None,
 ) -> dict:
+    """The caller has checked that `user` may open the document. `commit` is called after each audit event: an event
+    holds the organisation's audit lock until it is committed, and a review takes minutes."""
     steps: list[str] = []
+
+    async def record(action: str, details: dict) -> None:
+        await log_audit(db, user, action, "gap_analysis", resource_id=str(document_id), details=details)
+        if commit:
+            await commit()
 
     async def step(name: str, detail: dict) -> None:
         steps.append(name)
-        await log_audit(
-            db, user, "agent_step", "gap_analysis", resource_id=str(document_id),
-            details={"step": name, "baseline": baseline, **detail},
-        )
+        await record("agent_step", {"step": name, "baseline": baseline, **detail})
 
     review = await review_contract(db, document_id, checklist=DEFAULT_CHECKLIST, user_role=user.role, step=step)
     gaps = [_gap(item) for item in review.items]
@@ -68,10 +74,7 @@ async def run_gap_analysis(
         + (f", {unsure} to check by hand" if unsure else "")
         + f". {review.calls} model calls of a budget of {review.budget}."
     )
-    await log_audit(
-        db, user, "gap_analysis_complete", "gap_analysis", resource_id=str(document_id),
-        details={"model_calls": review.calls, "missing": missing, "seconds": review.seconds},
-    )
+    await record("gap_analysis_complete", {"model_calls": review.calls, "missing": missing, "seconds": review.seconds})
     return {
         "document_id": str(document_id),
         "matter_id": str(matter_id),

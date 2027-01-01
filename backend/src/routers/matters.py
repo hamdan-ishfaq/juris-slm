@@ -24,11 +24,10 @@ from db import (
     get_db,
 )
 from deps import (
-    assert_document_accessible,
     get_current_user,
+    get_document_in_matter,
     list_accessible_matters,
     require_matter_access,
-    user_can_access_matter,
 )
 from rate_limit import limiter, rate_limit_exempt
 from schemas import MemberInviteRequest, MemberResponse
@@ -43,7 +42,7 @@ from schemas_phase4 import (
     MatterResponse,
 )
 from services import gpu_gate
-from services.access_control import can_upload_confidentiality
+from services.access_control import can_upload_confidentiality, filter_documents_by_confidentiality
 from services.audit_log import log_audit
 from services.rls import org_id_for_email
 from services.upload_security import read_upload_bounded, safe_upload_filename
@@ -235,7 +234,7 @@ async def list_documents(
     rows = await db.execute(
         select(MatterDocument).where(MatterDocument.matter_id == matter_id).order_by(MatterDocument.uploaded_at.desc())
     )
-    return list(rows.scalars().all())
+    return filter_documents_by_confidentiality(rows.scalars().all(), user.role)
 
 
 @router.post("/{matter_id}/documents", response_model=DocumentUploadResponse)
@@ -295,24 +294,6 @@ async def upload_document(
     return doc
 
 
-async def _verify_document_in_matter(
-    db: AsyncSession,
-    user: User,
-    matter_id: UUID,
-    document_id: UUID,
-) -> MatterDocument:
-    if not await user_can_access_matter(db, user, matter_id):
-        raise HTTPException(status_code=404, detail="Document not found")
-    result = await db.execute(
-        select(MatterDocument).where(MatterDocument.id == document_id, MatterDocument.matter_id == matter_id)
-    )
-    doc = result.scalar_one_or_none()
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found")
-    await assert_document_accessible(db, user, document_id)
-    return doc
-
-
 @router.get("/{matter_id}/documents/{document_id}/status", response_model=DocumentStatusResponse)
 async def get_document_status(
     matter_id: UUID,
@@ -320,7 +301,7 @@ async def get_document_status(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    doc = await _verify_document_in_matter(db, user, matter_id, document_id)
+    doc = await get_document_in_matter(db, user, matter_id, document_id)
     if doc.ingest_status == "failed":
         return DocumentStatusResponse(status="failed", ocr_used=doc.ocr_used, error=doc.ingest_error)
     if doc.ingest_status == "processed":
@@ -345,7 +326,7 @@ async def delete_document(
     db: AsyncSession = Depends(get_db),
 ):
     await require_matter_access(matter_id, user, db, min_role="owner")
-    doc = await _verify_document_in_matter(db, user, matter_id, document_id)
+    doc = await get_document_in_matter(db, user, matter_id, document_id)
     node_result = await db.execute(select(GraphNode.id).where(GraphNode.document_id == document_id))
     node_ids = node_result.scalars().all()
     if node_ids:
@@ -373,7 +354,7 @@ async def get_graph_entities(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    await _verify_document_in_matter(db, user, matter_id, document_id)
+    await get_document_in_matter(db, user, matter_id, document_id)
     nodes = await db.execute(select(GraphNode).where(GraphNode.document_id == document_id))
     entities = [
         {"id": str(n.id), "name": n.name, "type": n.type, "description": n.description}
@@ -389,7 +370,7 @@ async def get_graph_edges(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    await _verify_document_in_matter(db, user, matter_id, document_id)
+    await get_document_in_matter(db, user, matter_id, document_id)
     edges_res = await db.execute(
         select(GraphEdge)
         .join(GraphNode, GraphEdge.source_node_id == GraphNode.id)
@@ -415,7 +396,7 @@ async def reextract_document_graph(
     db: AsyncSession = Depends(get_db),
 ):
     """Re-run graph extraction (LLM + heuristic fallback) for a processed document."""
-    doc = await _verify_document_in_matter(db, user, matter_id, document_id)
+    doc = await get_document_in_matter(db, user, matter_id, document_id)
     if doc.ingest_status != "processed":
         raise HTTPException(status_code=400, detail="Document must be processed before graph extraction")
 
@@ -452,7 +433,7 @@ async def analyze_document(
     from services.rag import answer_question
 
     await require_matter_access(matter_id, user, db, min_role="viewer")
-    doc = await _verify_document_in_matter(db, user, matter_id, req.document_id)
+    doc = await get_document_in_matter(db, user, matter_id, req.document_id)
 
     doc_text = ""
     try:
@@ -527,7 +508,7 @@ async def compare_document(
     from services.rag import answer_compare
 
     await require_matter_access(matter_id, user, db, min_role="viewer")
-    doc = await _verify_document_in_matter(db, user, matter_id, req.document_id)
+    doc = await get_document_in_matter(db, user, matter_id, req.document_id)
 
     comparison_question = (
         f"Compare the uploaded document ({doc.filename}) against the GDPR and BGB baseline. "
@@ -614,6 +595,8 @@ async def bulk_upload_documents(
                     confidentiality="internal",
                 )
                 db.add(doc)
+                await log_audit(db, user, "upload", "document", str(doc.id),
+                                {"filename": safe_name, "matter_id": str(matter_id), "confidentiality": "internal"})
                 uploaded.append(safe_name)
                 doc_ids.append(str(doc.id))
         await db.commit()
@@ -677,6 +660,8 @@ async def bulk_upload_files(
             confidentiality=level,
         )
         db.add(doc)
+        await log_audit(db, user, "upload", "document", str(doc.id),
+                        {"filename": safe_name, "matter_id": str(matter_id), "confidentiality": level})
         uploaded.append(safe_name)
         doc_ids.append(str(doc.id))
     await db.commit()

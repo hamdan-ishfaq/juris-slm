@@ -150,6 +150,21 @@ async def assert_document_accessible(
     return doc
 
 
+async def get_document_in_matter(
+    db: AsyncSession, user: User, matter_id: uuid.UUID, document_id: uuid.UUID
+) -> MatterDocument:
+    """The one check for a route or job that names a document inside a matter: member of the matter, the document belongs
+    to it, and the user's role may open its confidentiality level."""
+    if not await user_can_access_matter(db, user, matter_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+    result = await db.execute(
+        select(MatterDocument.id).where(MatterDocument.id == document_id, MatterDocument.matter_id == matter_id)
+    )
+    if result.scalar_one_or_none() is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+    return await assert_document_accessible(db, user, document_id)
+
+
 async def list_accessible_matters(db: AsyncSession, user: User) -> list[Matter]:
     result = await db.execute(
         select(Matter).where(accessible_matter_predicate(user)).order_by(Matter.created_at.desc())
