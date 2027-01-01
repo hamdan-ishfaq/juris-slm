@@ -82,5 +82,5 @@ when each claim was checked against the code, what was changed, and what it meas
 
 ## What it still doesn't do
 
-The README's "Known defects" table is the current list: finding a contract still depends on naming it, answers aren't
-checked for support, the gap analysis over-reports missing clauses, and one document injection in 120 still worked.
+The README's "Known defects" table is the current list: finding a contract still depends on naming it, nothing reliable checks
+that a source supports the answer, the gap analysis over-reports missing clauses, and one document injection in 120 still worked.

@@ -11,7 +11,8 @@ once, keep failed runs, and publish the result either way.
 **The gap.** The answer check confirms that cited articles appear in the sources and that the answer is on their topic. It
 doesn't check that the sources support what the answer says: it passes 99.1% of ContractNLI claims the contract
 contradicts (D-014). Phase 11 tested four ways to flag such claims, and none met the pre-registered rule (D-019,
-`eval/reports/nli_flags_2026-11/`).
+`eval/reports/nli_flags_2026-11/`). A later check (D-023) marks statements with almost no support, but it marks only
+29.0% of contradicted ones, so it is off by default and the gap stays open.
 
 **What Phase 11 left open:**
 

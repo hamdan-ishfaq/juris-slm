@@ -49,6 +49,8 @@ class ChatResponse(BaseModel):
     thread_id: UUID | None = None
     cached: bool = False
     answer_mode: str = "llm"
+    # What the support check did: status, note and the statements it labelled. None when there was nothing to check.
+    support: dict | None = None
     timings_ms: dict[str, float] = {}
 
 
@@ -66,6 +68,7 @@ class ChatJobStatusResponse(BaseModel):
     sources: list[dict] | None = None
     thread_id: UUID | None = None
     answer_mode: str | None = None
+    support: dict | None = None
     timings_ms: dict[str, float] | None = None
     error: str | None = None
 

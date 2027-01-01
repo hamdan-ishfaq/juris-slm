@@ -3,12 +3,25 @@ import { LAW_PROMPTS } from '../constants/prompts'
 import SourcePanel from './SourcePanel'
 import { renderAnswer } from '../lib/utils.jsx'
 
+// What was and was not checked, in plain words.
+function verificationText(support) {
+  const checked = 'Checked: cited articles appear in the sources, and the answer is on their topic.'
+  if (support?.status === 'checked' && support.statements.length) {
+    const marked = support.flagged ? `${support.flagged} of ${support.statements.length} statements are marked` : 'no statement is marked'
+    return `${checked} A small model also compared each statement with its cited passage: ${marked}. It misses most errors and marks some correct statements, so it does not show that the sources support the answer.`
+  }
+  const reason = support?.note ? ` ${support.note}` : ''
+  return `${checked} Not checked: whether the sources support what it says.${reason}`
+}
+
 export default function ChatView({
   message,
   setMessage,
   answer,
   draftReplaced,
   cacheMatch,
+  support,
+  checking,
   sources,
   busy,
   busyNote,
@@ -92,7 +105,7 @@ export default function ChatView({
 
           {busy && answer && (
             <div className="bubble bubble-assistant animate-fade" data-testid="draft-answer">
-              <span className="bubble-label">Draft, not yet checked</span>
+              <span className="bubble-label">{checking ? 'Draft, now checking it against the sources…' : 'Draft, not yet checked'}</span>
               <div className="answer-body muted">{renderAnswer(answer)}</div>
             </div>
           )}
@@ -116,7 +129,7 @@ export default function ChatView({
               )}
               <div className="answer-body">{renderAnswer(answer)}</div>
               <p className="answer-note muted" data-testid="verification-note">
-                Checked: cited articles appear in the sources, and the answer is on their topic. Not checked: whether the sources support what it says.
+                {verificationText(support)}
               </p>
               <div className="answer-actions">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => onFeedback('up')}>Helpful</button>
