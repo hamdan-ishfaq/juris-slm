@@ -78,8 +78,8 @@ def test_offline_override_puts_services_on_an_internal_network_with_one_publishe
 def test_offline_proxy_only_talks_to_the_api():
     conf = (REPO / "deploy" / "offline" / "nginx.conf").read_text(encoding="utf-8")
     # The address sits in a variable so nginx looks it up again after a restart. There must be no other target.
-    assert re.findall(r"proxy_pass\s+([^;]+);", conf) == ["$api_upstream"]
-    assert re.findall(r"set\s+\$api_upstream\s+([^;]+);", conf) == ["http://api:8000"]
+    assert re.findall(r"^\s*proxy_pass\s+([^;]+);", conf, re.M) == ["$api_upstream"]
+    assert re.findall(r"^\s*set\s+\$api_upstream\s+([^;]+);", conf, re.M) == ["http://api:8000"]
     assert "proxy_buffering off" in conf
 
 
