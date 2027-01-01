@@ -90,15 +90,16 @@ async def startup_event():
 
     async def _warm_models() -> None:
         from services.embeddings import embed_texts
+        from services.ml_executor import run_blocking
         from services.reranker import rerank
 
         # Run each model once: loading isn't enough, as the first inference on the CPU took about 7 s.
         try:
-            await asyncio.to_thread(embed_texts, ["warm-up"])
+            await run_blocking(embed_texts, ["warm-up"])
         except Exception as exc:
             logger.warning("Embedding preload failed: %s", exc)
         try:
-            await asyncio.to_thread(rerank, "warm-up", [{"content": "warm-up"}], 1)
+            await run_blocking(rerank, "warm-up", [{"content": "warm-up"}], 1)
         except Exception as exc:
             logger.warning("Reranker preload failed: %s", exc)
         if settings.llm_provider == "ollama":

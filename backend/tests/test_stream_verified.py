@@ -29,8 +29,14 @@ def _setup(monkeypatch, tokens):
     monkeypatch.setattr(rag, "_retrieve_and_rank", fake_retrieve)
     monkeypatch.setattr("services.llm_client.generate_rag_stream", fake_stream)
     monkeypatch.setattr(rag, "_stored_vectors", no_vectors)
-    monkeypatch.setattr(rag, "get_cached_answer", lambda *a, **k: None)
-    monkeypatch.setattr(rag, "set_cached_answer", lambda *a, **k: stored.append(k["payload"]))
+    async def no_cache(*_args, **_kwargs):
+        return None
+
+    async def store(*_args, **kwargs):
+        stored.append(kwargs["payload"])
+
+    monkeypatch.setattr(rag, "get_cached_answer_async", no_cache)
+    monkeypatch.setattr(rag, "set_cached_answer_async", store)
     monkeypatch.setattr(rag, "expand_with_links", no_links)
     return stored
 

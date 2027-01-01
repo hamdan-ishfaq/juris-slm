@@ -22,7 +22,19 @@ class Settings(BaseSettings):
     llm_aux_provider: str = Field(default="ollama", validation_alias="LLM_AUX_PROVIDER")
     llm_provider: str = Field(default="ollama", validation_alias="LLM_PROVIDER")
     # Cloud LLM (OpenRouter) sends question and document text off the machine. It is refused unless this is true.
+    # A vLLM endpoint is treated the same way when its host is not local or on the private network (see llm_client).
     cloud_llm_opt_in: bool = Field(default=False, validation_alias="CLOUD_LLM_OPT_IN")
+    # OpenAI-compatible server for LLM_PROVIDER=vllm (the compose profile "vllm" runs one on the GPU).
+    vllm_base_url: str = Field(default="http://vllm:8000/v1", validation_alias="VLLM_BASE_URL")
+    vllm_model: str = Field(default="Qwen/Qwen3-8B", validation_alias="VLLM_MODEL")
+    vllm_api_key: str = Field(default="", validation_alias="VLLM_API_KEY")
+    vllm_timeout_seconds: float = Field(default=120.0, validation_alias="VLLM_TIMEOUT_SECONDS")
+    # Requests admitted to the vLLM queue before a new question is refused (429). Separate from GPU_QUEUE_LIMIT, which
+    # sizes the Ollama queue. Defaults are not measured; see README, "Serving with vLLM".
+    vllm_queue_limit: int = Field(default=32, validation_alias="VLLM_QUEUE_LIMIT")
+    # How many requests the server runs together (its --max-num-seqs); used for the retry-time estimate.
+    vllm_max_concurrency: int = Field(default=16, validation_alias="VLLM_MAX_CONCURRENCY")
+    vllm_disable_thinking: bool = Field(default=True, validation_alias="VLLM_DISABLE_THINKING")
     graph_extraction_enabled: bool = Field(default=True, validation_alias="GRAPH_EXTRACTION_ENABLED")
     query_cache_enabled: bool = Field(default=True, validation_alias="QUERY_CACHE_ENABLED")
     query_cache_ttl_seconds: int = Field(default=3600, validation_alias="QUERY_CACHE_TTL_SECONDS")
@@ -87,6 +99,8 @@ class Settings(BaseSettings):
     crag_retry_enabled: bool = Field(default=True, validation_alias="CRAG_RETRY_ENABLED")
     airgap_latency_profile: bool | None = Field(default=None, validation_alias="AIRGAP_LATENCY_PROFILE")
     embedding_device: str = Field(default="auto", validation_alias="EMBEDDING_DEVICE")
+    # Threads for embedding, reranking and PDF parsing called from request code (services/ml_executor.py).
+    ml_executor_workers: int = Field(default=4, validation_alias="ML_EXECUTOR_WORKERS")
     reranker_device: str = Field(default="auto", validation_alias="RERANKER_DEVICE")
     auth_refresh_expire_days: int = Field(default=7, validation_alias="AUTH_REFRESH_EXPIRE_DAYS")
     auth_access_expire_minutes: int = Field(default=15, validation_alias="AUTH_ACCESS_EXPIRE_MINUTES")

@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import ChatMessage, ChatThread, Matter, User, get_db
 from deps import get_current_user, user_can_access_matter
+from services.ml_executor import run_blocking
 from services.export_reports import (
     build_analyze_pdf,
     build_analyze_report_markdown,
@@ -64,7 +65,7 @@ async def export_analyze_report(
         return Response(content=md, media_type="text/markdown")
     if body.format == "pdf":
         try:
-            data = build_analyze_pdf(
+            data = await run_blocking(build_analyze_pdf,
                 user_email=user.email,
                 matter_name=name,
                 filename=name,
@@ -107,7 +108,7 @@ async def export_compare_report(
     if body.format == "markdown":
         return Response(content=md, media_type="text/markdown")
     if body.format == "pdf":
-        data = build_pdf_export(
+        data = await run_blocking(build_pdf_export,
             user_email=user.email,
             matter_name=name,
             items=[{"question": body.question or "Compare", "answer": result.get("answer", ""), "sources": result.get("sources") or []}],
@@ -173,7 +174,7 @@ async def export_audit(
             if not matter_label and body.matter_id:
                 matter = await db.get(Matter, body.matter_id)
                 matter_label = matter.name if matter else str(body.matter_id)
-            data = build_pdf_export(
+            data = await run_blocking(build_pdf_export,
                 user_email=user.email,
                 matter_name=matter_label or matter_name,
                 items=items,

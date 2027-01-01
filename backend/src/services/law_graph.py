@@ -211,13 +211,15 @@ async def _best(question: str, chunks: list[dict], k: int) -> list[dict]:
         import numpy as np
 
         from services.embeddings import embed_texts
+        from services.ml_executor import run_blocking
 
-        vectors = embed_texts([question] + [chunk["content"] for chunk in chunks])
+        vectors = await run_blocking(embed_texts, [question] + [chunk["content"] for chunk in chunks])
         ordered = [chunks[i] for i in np.argsort(-(vectors[1:] @ vectors[0]))]
     else:
+        from services.ml_executor import run_blocking
         from services.reranker import rerank
 
-        ordered = rerank(question, chunks, top_k=len(chunks))
+        ordered = await run_blocking(rerank, question, chunks, top_k=len(chunks))
     best: dict[tuple[str, str] | None, dict] = {}
     for chunk in ordered:
         best.setdefault(_provision_of(chunk), chunk)

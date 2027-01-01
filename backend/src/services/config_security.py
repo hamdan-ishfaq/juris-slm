@@ -20,9 +20,17 @@ _WEAK_SECRETS = frozenset(
 )
 
 
-def _is_local_host(url: str) -> bool:
-    """A service name without dots, localhost, or a private address."""
-    host = urlparse(url).hostname or ""
+def is_local_url(url: str) -> bool:
+    """True for localhost, a service name without dots (a compose service), or an IP address in a private range.
+
+    A host name with dots is not local: we cannot tell where it resolves without asking DNS, so it counts as cloud.
+    """
+    parsed = urlparse(url.strip())
+    if parsed.scheme not in ("http", "https"):
+        return False
+    host = parsed.hostname or ""
+    if not host:
+        return False
     if host == "localhost" or "." not in host:
         return True
     try:
@@ -60,7 +68,7 @@ def validate_settings(cfg: Settings | None = None) -> None:
         if s.llm_provider == "ollama" and s.openrouter_api_key.strip():
             errors.append("OPENROUTER_API_KEY must be empty when LLM_PROVIDER=ollama in production")
         endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "")
-        if endpoint and not _is_local_host(endpoint):
+        if endpoint and not is_local_url(endpoint):
             errors.append("OTEL_EXPORTER_OTLP_ENDPOINT must point at a collector on the local network in production")
 
     # Cloud LLM is opt-in in every environment: a copied .env must not send documents off the machine by accident.
@@ -68,6 +76,11 @@ def validate_settings(cfg: Settings | None = None) -> None:
         errors.append(
             "LLM_PROVIDER=openrouter sends question and document text to a cloud provider; "
             "set CLOUD_LLM_OPT_IN=true to allow it, or use LLM_PROVIDER=ollama for offline use"
+        )
+    if s.llm_provider.strip().lower() == "vllm" and not s.cloud_llm_opt_in and not is_local_url(s.vllm_base_url):
+        errors.append(
+            "LLM_PROVIDER=vllm with a VLLM_BASE_URL that is not localhost, a compose service or a private address "
+            "counts as a cloud provider; set CLOUD_LLM_OPT_IN=true to allow it, or point VLLM_BASE_URL at a local server"
         )
 
     if errors:
@@ -77,13 +90,19 @@ def validate_settings(cfg: Settings | None = None) -> None:
 def warn_if_cloud_llm(cfg: Settings | None = None) -> None:
     """Log one clear warning at startup when the cloud LLM is on."""
     s = cfg or _settings
-    if s.llm_provider.strip().lower() == "openrouter" and s.cloud_llm_opt_in:
-        logging.getLogger("jurisguard.config").warning(
-            "CLOUD LLM ENABLED: question and document text are sent to %s (model %s). "
-            "Set LLM_PROVIDER=ollama and CLOUD_LLM_OPT_IN=false for fully offline use.",
-            s.openrouter_base_url,
-            s.openrouter_model,
-        )
+    provider = s.llm_provider.strip().lower()
+    if provider == "openrouter" and s.cloud_llm_opt_in:
+        target, model = s.openrouter_base_url, s.openrouter_model
+    elif provider == "vllm" and s.cloud_llm_opt_in and not is_local_url(s.vllm_base_url):
+        target, model = s.vllm_base_url, s.vllm_model
+    else:
+        return
+    logging.getLogger("jurisguard.config").warning(
+        "CLOUD LLM ENABLED: question and document text are sent to %s (model %s). "
+        "Set LLM_PROVIDER=ollama and CLOUD_LLM_OPT_IN=false for fully offline use.",
+        target,
+        model,
+    )
 
 
 def is_admin_role(role: str) -> bool:

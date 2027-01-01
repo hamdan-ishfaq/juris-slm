@@ -13,6 +13,8 @@ if TYPE_CHECKING:
     from sentence_transformers import SentenceTransformer
 
 _lock = threading.Lock()
+# The model is not guaranteed to be thread-safe, so one encode runs at a time; other threads wait here, off the loop.
+_encode_lock = threading.Lock()
 _model: SentenceTransformer | None = None
 
 
@@ -62,10 +64,12 @@ def embed_texts(texts: list[str], batch_size: int = 16) -> np.ndarray:
     if not texts:
         return np.zeros((0, settings.embedding_dim), dtype=np.float32)
     model = get_embedding_model()
-    vectors = model.encode(
-        texts,
-        batch_size=batch_size,
-        normalize_embeddings=True,
-        show_progress_bar=len(texts) > 50,
-    )
+    with _encode_lock:
+        vectors = model.encode(
+            texts,
+            batch_size=batch_size,
+            normalize_embeddings=True,
+            show_progress_bar=len(texts) > 50,
+        )
     return np.asarray(vectors, dtype=np.float32)
+
