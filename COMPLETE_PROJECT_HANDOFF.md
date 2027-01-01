@@ -465,6 +465,8 @@ torch 2.15 for CUDA ships only for CUDA 13.2, which the current driver (13.1) ca
 every fix version pip-audit lists. The library upgrade gave the same embeddings (cosine 1.0) and reranker scores within
 2e-6 (`eval/reports/security_2026-11/ml_upgrade_check.json`).
 
+Published ports listen on `127.0.0.1` only (D-024).
+
 | Image | Role | Host port |
 |---|---|---|
 | `pgvector/pgvector:pg15` | Postgres | 5433 |
@@ -596,7 +598,7 @@ open, OpenAPI is exposed, the secret is under 32 characters or a known default, 
 | Upload checks | `services/upload_security.py` |
 | Security headers | `middleware/security_headers.py` |
 | Offline models | HF offline flags, no Hub fallback, remote code off |
-| Audit chain | `services/audit_chain.py`; run `GET /api/v1/audit/verify` after upgrades |
+| Audit chain | `services/audit_chain.py`; run `GET /api/v1/audit/verify` after upgrades, and keep its `chain_tail` as a `checkpoint` (D-024) |
 
 Erasure: deleting a document or matter removes its uploaded file (it didn't before), and deleting a user anonymises
 and disables the account instead of failing on its audit events (`docs/GDPR_ERASURE.md`). Backup and restore:
@@ -781,6 +783,7 @@ Full entries in `docs/DECISIONS.md` (append-only).
 | D-021 | Keep Ollama's FIFO queue, tell users their place, cap overload, let users go first |
 | D-022 | Serve rewordings from the cache only for the same cited provisions |
 | D-023 | Ship the support check switched off; it marks, and removes nothing |
+| D-024 | One document check, local ports, and an audit chain checked against an outside checkpoint |
 
 ---
 

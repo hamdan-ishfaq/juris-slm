@@ -37,6 +37,8 @@ Cross-org access must return **404** (not 403) for existence hiding — verified
 - [ ] Restrict `ALLOWED_ORIGINS`  
 - [ ] Set a strong `APP_DB_PASSWORD` and keep `RLS_ENABLED=true`, so the app can't run as a role that skips row-level security  
 - [ ] Run `GET /api/v1/audit/verify` after upgrades  
+- [ ] Keep the returned `chain_tail` outside the server and pass it back as `checkpoint`: the chain alone can't show deleted or recomputed events  
+- [ ] Keep Postgres and Redis unpublished or on `127.0.0.1`: Redis has no password  
 
 ---
 

@@ -1,0 +1,4 @@
+# API tests against a running API logging in as juris_app (test_audit, test_audit_chain_integration, test_admin,
+# test_contract_workspace_integration, test_matter_members, test_org_isolation_matters, test_org_rls); no models, no worker
+c48f524: 20 passed, 2 skipped
+this change: 20 passed, 2 skipped

@@ -15,10 +15,32 @@ went wrong. The known defects are listed below.
 - **Matter workspace**: upload contracts, ask questions about a document, compare documents, export.
 - **Gap analysis** of a contract: a checklist review that searches the contract for each clause type, asks the model
   for a verbatim quote, and checks the quote against the text.
-- **Access control**: organisation isolation, roles, row-level security and a hash-chained audit log.
-- **MCP server** (read-only): assistants such as Claude Code can search the law, read a provision and check citations
-  over MCP, behind a hashed bearer token, every call audited ([report](eval/reports/mcp_2026-11/README.md)).
+- **Access control and audit**: organisations, matters, roles and three confidentiality levels, row-level security, and a
+  hash-chained audit log ([what it covers and what it can't show](#access-and-audit)).
+- **MCP server** (read-only, law only): assistants such as Claude Code can search the law, read a provision and check
+  that cited provisions exist, behind a hashed bearer token, every call audited ([report](eval/reports/mcp_2026-11/README.md)).
+  It deliberately can't reach matter documents ([why](#what-does-not-leave-the-machine)).
 - **Local**: embeddings, reranking and generation run on your own hardware; a packet capture shows no connection leaves it.
+
+## Access and audit
+
+A member sees a matter only when invited to it, and inside it only the confidentiality levels their role allows:
+`internal` for everyone, `restricted` from matter lead, `privileged` for organisation admins and owners. The document
+list, the workspace and its exports, analysis, comparison and contract review go through the same check, and the review
+worker repeats it when the job runs.
+
+The audit log records questions (as a hash), uploads, analyses, contract reviews, edits, deletions, invitations and role
+changes. Each event's hash covers the one before it, and `GET /api/v1/audit/verify` recomputes the chain. **The chain
+alone can't show that the newest events were deleted, or that someone with write access to the database recomputed
+every hash.** For that, keep the returned `chain_tail` somewhere outside this server and check it later with
+`verify?checkpoint=<that value>`. Events after your last checkpoint are not protected this way. Reading a document
+(opening the workspace or exporting it) is not logged.
+
+Until 2027-01-02 a member could open a `privileged` document through the workspace, run a contract review on a document of
+a matter they were not in, and get a colleague's chat context back from the answer cache; events written at the same
+moment made `verify` report tampering (190 of 200 events, with 20 writers at once). Each is fixed and tested
+([D-024](docs/DECISIONS.md), [before and after](eval/reports/access_audit_2027-01/)). A log that already forked stays
+reported as broken from that point.
 
 ## The interface
 
@@ -388,8 +410,24 @@ What is **not** blocked:
 - Image builds, which download Python and system packages when they run.
 - The base `docker-compose.yml`, which has no network restrictions. Use the override for an offline deployment.
 
-The container-level egress test has not been run yet. It was written on a machine without a Docker daemon. Run
-`python3 scripts/verify_offline.py` in CI or on a machine with Docker before relying on it.
+CI runs this on every push: on 2027-01-01 all 28 attempts to leave from the API, both workers and the scheduler failed,
+and the API reached Ollama. CI has no language model, so **no question is answered in that run**; to check that too, run
+the script on a machine that has the models, with `JURIS_PROOF_EMAIL` and `JURIS_PROOF_PASSWORD` set.
+
+### What does not leave the machine
+
+- The MCP server offers no search over matter documents. An MCP client such as a coding assistant or chat app may send
+  whatever a tool returns to a cloud model, and the server can't tell. Only the public statutes, and any law sources your
+  organisation uploaded, are served.
+- JurisGuard is not connected to the author's support-inbox project (NEXUS) or any other shared inbox, for the same
+  reason. This is a design choice.
+
+### Who can reach the services
+
+The base compose file publishes Postgres, Redis, the API, the MCP server and Ollama on `127.0.0.1` only. Before
+2027-01-02 they listened on every interface, with the database's owner password written in the file. To serve other
+machines, use the offline override: its reverse proxy on port 8080 is then the only way in, and it listens on all
+interfaces without TLS, so put TLS in front of it.
 
 ## Tests and benchmarks
 

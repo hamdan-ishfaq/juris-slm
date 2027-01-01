@@ -1,0 +1,38 @@
+# the same files on this change
+tests/test_access_boundaries.py::test_member_cannot_reach_a_privileged_document_through_the_workspace[GET workspace] PASSED
+tests/test_access_boundaries.py::test_member_cannot_reach_a_privileged_document_through_the_workspace[PUT workspace] PASSED
+tests/test_access_boundaries.py::test_member_cannot_reach_a_privileged_document_through_the_workspace[GET versions] PASSED
+tests/test_access_boundaries.py::test_member_cannot_reach_a_privileged_document_through_the_workspace[GET annotations] PASSED
+tests/test_access_boundaries.py::test_member_cannot_reach_a_privileged_document_through_the_workspace[POST annotations] PASSED
+tests/test_access_boundaries.py::test_member_cannot_reach_a_privileged_document_through_the_workspace[GET export/docx] PASSED
+tests/test_access_boundaries.py::test_document_list_leaves_out_what_the_reader_may_not_open PASSED
+tests/test_access_boundaries.py::test_gap_analysis_cannot_be_queued_for_a_document_out_of_reach[other_matter] PASSED
+tests/test_access_boundaries.py::test_gap_analysis_cannot_be_queued_for_a_document_out_of_reach[privileged] PASSED
+tests/test_access_boundaries.py::test_gap_analysis_worker_quotes_nothing_from_another_matter PASSED
+tests/test_access_boundaries.py::test_answer_built_on_one_users_chat_is_not_served_to_a_colleague PASSED
+tests/test_audit_integrity.py::test_events_written_at_the_same_time_form_one_chain PASSED
+tests/test_audit_integrity.py::test_deleted_newest_events_show_against_a_checkpoint PASSED
+tests/test_audit_integrity.py::test_a_recomputed_chain_shows_against_a_checkpoint PASSED
+tests/test_audit_integrity.py::test_role_change_is_recorded PASSED
+tests/test_audit_integrity.py::test_bulk_uploads_are_recorded[bulk] PASSED
+tests/test_audit_integrity.py::test_bulk_uploads_are_recorded[bulk-files] PASSED
+tests/test_audit_integrity.py::test_a_long_review_does_not_hold_up_other_audit_events PASSED
+tests/test_offline_default.py::test_default_llm_provider_is_ollama PASSED
+tests/test_offline_default.py::test_cloud_provider_without_opt_in_is_refused PASSED
+tests/test_offline_default.py::test_cloud_provider_with_opt_in_passes_validation PASSED
+tests/test_offline_default.py::test_cloud_opt_in_logs_a_clear_warning PASSED
+tests/test_offline_default.py::test_offline_setup_logs_no_cloud_warning PASSED
+tests/test_offline_default.py::test_base_compose_defaults_to_ollama PASSED
+tests/test_offline_default.py::test_offline_override_puts_services_on_an_internal_network_with_one_published_port PASSED
+tests/test_offline_default.py::test_offline_proxy_only_talks_to_the_api PASSED
+tests/test_offline_default.py::test_frontend_loads_no_font_or_asset_from_another_host PASSED
+tests/test_offline_default.py::test_cloud_call_is_refused_without_opt_in PASSED
+tests/test_offline_default.py::test_the_ui_is_told_where_text_goes[env0-this_machine] PASSED
+tests/test_offline_default.py::test_the_ui_is_told_where_text_goes[env1-this_machine] PASSED
+tests/test_offline_default.py::test_the_ui_is_told_where_text_goes[env2-own_network] PASSED
+tests/test_offline_default.py::test_the_ui_is_told_where_text_goes[env3-cloud] PASSED
+tests/test_offline_default.py::test_the_ui_is_told_where_text_goes[env4-cloud] PASSED
+tests/test_offline_default.py::test_the_ui_is_told_where_text_goes[env5-cloud] PASSED
+tests/test_offline_default.py::test_published_ports_listen_on_this_machine_only PASSED
+tests/test_offline_default.py::test_production_override_adds_no_published_ports PASSED
+============================== 36 passed ==============================
