@@ -97,6 +97,13 @@ class Settings(BaseSettings):
     ocr_enabled: bool = Field(default=True, validation_alias="OCR_ENABLED")
     ocr_min_chars_per_page: int = Field(default=50, validation_alias="OCR_MIN_CHARS_PER_PAGE")
     citation_verify_enabled: bool = Field(default=True, validation_alias="CITATION_VERIFY_ENABLED")
+    # Marks statements the cited passage may not back (D-023). Both thresholds were tuned on ContractNLI dev.
+    support_check_enabled: bool = Field(default=True, validation_alias="SUPPORT_CHECK_ENABLED")
+    support_model_path: Path = Field(default=Path("/app/data/models/support-nli"), validation_alias="SUPPORT_MODEL_PATH")
+    support_check_threads: int = Field(default=2, validation_alias="SUPPORT_CHECK_THREADS")
+    # Entailment below this marks the statement. The second only sets the label reported by the API.
+    support_mark_threshold: float = Field(default=0.06, validation_alias="SUPPORT_MARK_THRESHOLD")
+    support_contradiction_threshold: float = Field(default=0.21, validation_alias="SUPPORT_CONTRADICTION_THRESHOLD")
     semantic_context_min_cosine: float = Field(default=0.55, validation_alias="SEMANTIC_CONTEXT_MIN_COSINE")
     rls_enabled: bool = Field(default=True, validation_alias="RLS_ENABLED")
     rag_min_query_words: int = Field(default=3, validation_alias="RAG_MIN_QUERY_WORDS")

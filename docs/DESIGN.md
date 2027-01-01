@@ -32,6 +32,7 @@ different questions see the line under the table.
 | Generate (GPU), streamed as a draft (D-009) | 7.7 s | 7.9 s | `services/llm_client.py` |
 | Relevance check (D-014) | 663 ms | 690 ms | `services/rag.py` |
 | Citation check | 0.6 ms | 0.8 ms | `services/citation_verifier.py` |
+| Support check (D-023, measured on its own; not in the total) | 0.2-0.8 s | 0.3-1.3 s | `services/support_check.py` |
 | **Total, before the graph step, one question repeated** | **9.1 s** | **9.2 s** | |
 
 Across 50 different law questions (n=100, 2026-11-14, graph step included) the total is p50 8.5 s and p95 16.8 s: answer

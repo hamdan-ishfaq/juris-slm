@@ -38,6 +38,8 @@ export default function App() {
   const [busyNote, setBusyNote] = useState('')
   const [draftReplaced, setDraftReplaced] = useState(false)
   const [cacheMatch, setCacheMatch] = useState(null)
+  const [support, setSupport] = useState(null)
+  const [checking, setChecking] = useState(false)
   const [analyzeBusy, setAnalyzeBusy] = useState(false)
   const [compareBusy, setCompareBusy] = useState(false)
 
@@ -173,6 +175,8 @@ export default function App() {
         setChatHistory(msgs.map((m) => ({ role: m.role, content: m.content })))
         const lastAssistant = [...msgs].reverse().find((m) => m.role === 'assistant')
         if (lastAssistant) {
+          // A stored answer keeps its marks but not the check's report, unless it is the one just received.
+          setSupport((current) => (lastAssistant.content === current?.answer ? current : null))
           setAnswer(lastAssistant.content)
           const src = lastAssistant.sources?.items || lastAssistant.sources || []
           setSources(Array.isArray(src) ? src : [])
@@ -245,6 +249,8 @@ export default function App() {
     setSources([])
     setDraftReplaced(false)
     setCacheMatch(null)
+    setSupport(null)
+    setChecking(false)
     const payload = {
       message: q,
       use_law_corpus: useLawCorpus,
@@ -257,7 +263,9 @@ export default function App() {
       const onEvent = (ev) => {
         if (ev.type === 'queue') setBusyNote(ev.ahead > 0 ? `${ev.ahead} ${ev.ahead === 1 ? 'question' : 'questions'} ahead of yours, about ${ev.wait_s} s.` : '')
         if (ev.type === 'token') setAnswer((current) => current + (ev.content || ''))
+        if (ev.type === 'checking') setChecking(true)
         if (ev.type === 'final') {
+          setSupport(ev.support ? { ...ev.support, answer: ev.answer } : null)
           finalAnswer = ev
           setAnswer(ev.answer || '')
           setSources(ev.sources || [])
@@ -295,6 +303,7 @@ export default function App() {
           body: JSON.stringify(payload),
         })
         setAnswer(data.answer)
+        setSupport(data.support ? { ...data.support, answer: data.answer } : null)
         setSources(data.sources || [])
         if (data.thread_id) {
           setThreadId(data.thread_id)
@@ -646,6 +655,8 @@ export default function App() {
               answer={answer}
               draftReplaced={draftReplaced}
               cacheMatch={cacheMatch}
+              support={support}
+              checking={checking}
               sources={sources}
               busy={chatBusy}
               busyNote={busyNote}

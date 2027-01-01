@@ -750,3 +750,31 @@ Both sets were written by the developer, not drawn from real users, so the real 
 ignores thread history, as exact hits already did.
 **Revisit if:** A wrong answer is served in use, real users' rewordings hit far less often, or the embedding model changes
 (tau must be re-chosen).
+
+## D-023: Mark statements with almost no support; remove nothing
+**Date:** 2027-01-01 · **Status:** Accepted, supersedes D-019
+
+**Context:** D-019 left answers unchecked for support. The project owner asked for a per-statement check. After generation,
+each statement of an answer is compared with the chunks it cites (or the closest ones by shared words) by a small NLI
+model on the CPU. Measured on ContractNLI (`eval/reports/support_2027-01/`): on passages the check picks itself, its
+"contradicted" label has 13.1% precision and 76.8% recall on test, against a 10.5% share of contradictions. Marking only
+statements with entailment below 0.06 marked 7.6% of supported and 29.0% of contradicted statements on the train split.
+It adds 0.2-0.8 s an answer (p50).
+
+| Option | Good | Bad | Effort |
+|---|---|---|---|
+| Mark "support not found", remove nothing | flags contradictions about four times as often as supported statements | misses 7 in 10 contradictions | medium |
+| Label "contradicted" in the answer | says more | precision about chance: most such warnings would be wrong | medium |
+| Remove marked statements, or quote only when most are marked | nothing unsupported shown | deletes correct statements; still misses most contradictions | medium |
+| No check (D-019) | nothing wrong is marked | no signal at all | none |
+
+**Decision:** Mark only. On by default, `SUPPORT_CHECK_ENABLED=false` switches it off. German answers and sources are
+skipped with a note, since German is unmeasured. A missing model leaves the answer as it is, with a note.
+
+**Why:** The signal is real but weak: enough to point a reader at a sentence, not enough to delete it.
+
+**Consequences:** The UI says the check misses most errors. Nothing claims answers are verified, and the check does not
+stop a model from making things up. The 29.0% detection is below the 30% D-019 asked for.
+
+**Revisit if:** A better local model, or the bge-m3 passages (unmeasured here), raises detection or makes the
+contradiction label usable.

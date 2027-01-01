@@ -14,7 +14,7 @@ echo "==> JurisGuard air-gap bundle → $OUT"
 
 # --- ML models (required) ---
 MODEL_SRC="$ROOT/data/models"
-for model in bge-m3 reranker; do
+for model in bge-m3 reranker support-nli; do
   if [[ ! -d "$MODEL_SRC/$model" ]]; then
     echo "ERROR: missing $MODEL_SRC/$model — run: make models" >&2
     exit 1
@@ -71,7 +71,7 @@ cat > "$OUT/MANIFEST.json" <<EOF
   "created": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "bundle_version": "10",
   "images": ["images/api.tar.gz", "images/worker.tar.gz", "images/pgvector.tar.gz", "images/redis.tar.gz"],
-  "models": ["models/bge-m3", "models/reranker"],
+  "models": ["models/bge-m3", "models/reranker", "models/support-nli"],
   "corpus": ["corpus/law_corpus"],
   "ollama_models": [$(printf '"%s",' $OLLAMA_MODELS | sed 's/,$//')],
   "compose": ["compose/docker-compose.yml", "compose/docker-compose.prod.yml"],

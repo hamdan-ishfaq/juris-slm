@@ -183,11 +183,11 @@ the CPU. The sets are small and the project wrote them, so this shows it helps a
 | Known vulnerabilities in installed Python packages (pip-audit) | 0 of 129, after upgrading torch and transformers |
 | bandit / OWASP ZAP passive API scan | one reviewed low notice / no failures |
 
-The defence against hidden instructions is in how document text reaches the model, not in the input guard. Answers are not checked
-against their sources. A flag on unsupported claims was tested against a rule fixed in advance: at a 10% false-flag budget,
-NLI models still caught about half of contradicted claims (MiniLM 45.5% [38.8, 52.4], 53 ms a claim), but none met both
-the false-flag bound and the CPU time budget, and Qwen3 as a judge flagged a third of correct claims, so no flag was added
-([D-019](docs/DECISIONS.md), [report](eval/reports/nli_flags_2026-11/README.md)). [Full report](eval/reports/security_2026-11/README.md).
+The defence against hidden instructions is in how document text reaches the model, not in the input guard. A small NLI model
+on the CPU marks statements for which it finds no support in the cited passage, and removes nothing. It is weak: on
+ContractNLI it marked 29.0% of contradicted and 7.6% of supported statements, and it skips German
+([D-023](docs/DECISIONS.md), [report](eval/reports/support_2027-01/README.md)). `SUPPORT_CHECK_ENABLED=false` switches it
+off; `make models` downloads the model (MIT, about 445 MB). [Security report](eval/reports/security_2026-11/README.md).
 
 ## What broke and what I changed
 
@@ -206,7 +206,7 @@ times, the failure modes that were tested and what breaks at ten times the load.
 | Keyword search only helps questions citing a provision | Other questions rely on vector search alone. See [D-002](docs/DECISIONS.md) |
 | About 8% of answerable contract questions are refused | Measured on the mini set's dev split |
 | No retrieval-based refusal for German questions | Out-of-scope German questions rely on the LLM's own answer |
-| Answers aren't checked for support | The relevance check passes 99.1% of ContractNLI claims the contract contradicts, so a fluent wrong answer can get through. A tested flag came within 0.5 points of its false-flag bound, but even it caught only 45.5% of contradicted claims, so it wasn't adopted (D-019); next steps in [future work](docs/FUTURE_WORK.md) |
+| The support check misses most errors | The relevance check passes 99.1% of ContractNLI claims the contract contradicts, and the per-statement check marks only 29.0% of them, so a fluent wrong answer can still get through unmarked. It skips German ([D-023](docs/DECISIONS.md)); next steps in [future work](docs/FUTURE_WORK.md) |
 | Hidden instructions in documents can still work | 1 of 120 BIPIA attacks was followed: it asked for the reply in French and got it |
 | The input guard doesn't stop prompt injection | It catches 0% of public test attacks; it only blocks plain attempts at the model's instructions |
 | A question about a chosen document is never refused for weak retrieval | Whether the model declines when the document doesn't answer is unmeasured ([D-012](docs/DECISIONS.md)) |

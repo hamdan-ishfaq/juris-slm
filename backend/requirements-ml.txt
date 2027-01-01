@@ -3,4 +3,6 @@
 sentence-transformers==6.2.0
 transformers==5.22.2
 tokenizers==0.23.3
+# Runs the support check model (D-023).
+onnxruntime>=1.20,<2
 numpy>=1.26.0,<3.0.0

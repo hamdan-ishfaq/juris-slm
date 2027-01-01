@@ -43,7 +43,8 @@ jobs:
             tests/test_access_control.py tests/test_security.py \
             tests/test_rbac_eval.py tests/test_golden_datasets.py \
             tests/test_eval_offline.py tests/test_dev_master.py \
-            tests/test_config_security.py tests/test_offline_default.py -v --tb=short
+            tests/test_config_security.py tests/test_offline_default.py \
+            tests/test_support_check.py tests/test_stream_verified.py -v --tb=short
 
       - name: Crash recovery (PostgreSQL, Redis, killed worker)
         env:

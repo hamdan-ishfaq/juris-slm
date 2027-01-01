@@ -386,6 +386,7 @@ def chat_task(job_id: str):
                 "thread_id": str(thread_id),
                 "cached": result.get("cached", False),
                 "answer_mode": result.get("answer_mode"),
+                "support": result.get("support"),
                 "timings_ms": result.get("timings_ms"),
             }
             update_job(job_id, status="completed", progress_step="done", report=report)
