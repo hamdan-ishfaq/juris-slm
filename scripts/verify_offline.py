@@ -111,11 +111,13 @@ def frontend_checks(build: bool) -> None:
         return
 
     url_pattern = re.compile(r"(?:https?:)?//[A-Za-z0-9._-]+[^\s\"'<>)]*")
+    # Fonts and icons built into the files are base64, where "//" is data and not an address.
+    embedded = re.compile(r"data:[\w.+/-]+(?:;[\w=-]+)*;base64,[A-Za-z0-9+/=]+")
     offenders: set[str] = set()
     for path in FRONTEND_DIST.rglob("*"):
         if not path.is_file() or path.suffix not in {".html", ".js", ".css", ".json", ".svg", ".txt", ".map"}:
             continue
-        for match in url_pattern.findall(path.read_text(encoding="utf-8", errors="ignore")):
+        for match in url_pattern.findall(embedded.sub("", path.read_text(encoding="utf-8", errors="ignore"))):
             if not match.startswith(ALLOWED_URL_PREFIXES):
                 offenders.add(f"{path.relative_to(FRONTEND_DIST)}: {match[:80]}")
     report(not offenders, "built frontend asks no external host", "; ".join(sorted(offenders)[:5]))
