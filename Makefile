@@ -26,7 +26,7 @@ rebuild:
 	$(COMPOSE) up -d --remove-orphans
 
 logs:
-	$(COMPOSE) logs -f api worker
+	$(COMPOSE) logs -f api worker worker-reviews beat
 
 ps:
 	$(COMPOSE) ps

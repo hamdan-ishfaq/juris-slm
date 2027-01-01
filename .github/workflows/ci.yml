@@ -26,7 +26,7 @@ jobs:
           echo "DEV_MASTER_ENABLED=true" >> .env
 
       - name: Build and start stack
-        run: docker compose up -d --build db cache api worker
+        run: docker compose up -d --build db cache api worker worker-reviews beat
 
       - name: Wait for API health
         run: |
@@ -34,7 +34,7 @@ jobs:
             curl -sf http://localhost:8002/health && exit 0
             sleep 2
           done
-          docker compose logs api worker
+          docker compose logs api worker worker-reviews beat
           exit 1
 
       - name: Unit tests (offline)

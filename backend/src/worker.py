@@ -1,8 +1,10 @@
 import asyncio
+import logging
+import os
 import uuid
 from celery import Celery
 from pathlib import Path
-from sqlalchemy import select
+from sqlalchemy import select, text as sql
 
 from config import settings
 from db import MatterDocument, engine, async_session_factory
@@ -10,7 +12,9 @@ from services import gpu_gate
 from services.advanced_chunking import hierarchical_chunk
 from services.contextual_retrieval import build_embedding_text
 from services.embeddings import embed_texts
-from services.rls import set_rls_org_context
+from services.rls import bypass_rls, set_rls_org_context
+from services import ingest_jobs
+from services.ingest_jobs import PermanentIngestError
 from services.document_routing import document_description
 from services.vector_store import delete_by_document_id, insert_chunk, set_document_description
 
@@ -20,55 +24,103 @@ celery_app = Celery(
     backend=settings.redis_url,
 )
 celery_app.conf.update(
-    task_time_limit=int(__import__("os").environ.get("CELERY_TASK_TIME_LIMIT", "600")),
-    task_soft_time_limit=int(__import__("os").environ.get("CELERY_TASK_SOFT_TIME_LIMIT", "540")),
+    task_time_limit=int(os.environ.get("CELERY_TASK_TIME_LIMIT", "600")),
+    task_soft_time_limit=int(os.environ.get("CELERY_TASK_SOFT_TIME_LIMIT", "540")),
+    # Uploads and contract reviews have separate queues, each with its own worker (docker-compose.yml).
+    task_routes={
+        "worker.process_document_task": {"queue": "uploads"},
+        "worker.ingest_corpus_task": {"queue": "uploads"},
+        "worker.gap_analysis_task": {"queue": "reviews"},
+    },
+    # An unacknowledged job is given out again after this long, so it must exceed the longest job.
+    broker_transport_options={"visibility_timeout": int(os.environ.get("CELERY_VISIBILITY_TIMEOUT", "14400"))},
+    worker_prefetch_multiplier=1,
+    beat_schedule={
+        "sweep-stuck-documents": {
+            "task": "worker.sweep_documents_task",
+            "schedule": ingest_jobs.SWEEP_INTERVAL_SECONDS,
+        }
+    },
 )
 
 
 async def _process_document_async(document_id: uuid.UUID) -> dict:
+    """Claim the document and process it. Transient errors propagate, with the document back in "pending"."""
     async with async_session_factory() as db:
+        claim = await ingest_jobs.claim_document(db, document_id)
+    if claim is None:
+        return {"status": "skipped", "message": "Document is missing, finished or held by another worker"}
+
+    try:
+        with ingest_jobs.Heartbeat(document_id, claim):
+            return await _ingest_claimed_document(document_id, claim)
+    except Exception as exc:
+        transient = ingest_jobs.is_transient(exc)
+        ocr_used = False
+        if isinstance(exc, PermanentIngestError):
+            status, reason, ocr_used = "failed", str(exc), exc.ocr_used
+        elif not transient:
+            status, reason = "failed", f"Processing failed ({type(exc).__name__}): {str(exc)[:200]}"
+        elif claim.attempt < ingest_jobs.MAX_ATTEMPTS:
+            status, reason = "pending", f"Temporary problem ({type(exc).__name__}); trying again"
+        else:
+            status, reason = "failed", f"Gave up after {claim.attempt} attempts ({type(exc).__name__})"
+        logging.getLogger("jurisguard.worker").warning(
+            "ingest doc_id=%s attempt=%s -> %s", document_id, claim.attempt, status, exc_info=True
+        )
+        async with async_session_factory() as db:
+            await ingest_jobs.release_document(
+                db, document_id, claim, status=status, error=reason, ocr_used=ocr_used
+            )
+        if status == "pending":
+            raise
+        return {"status": "error", "message": reason}
+
+
+async def _ingest_claimed_document(document_id: uuid.UUID, claim: ingest_jobs.Claim) -> dict:
+    """Write chunks, graph and the "processed" status in one transaction."""
+    async with async_session_factory() as db:
+        if claim.org_id is None:
+            await bypass_rls(db)
+        else:
+            await set_rls_org_context(db, claim.org_id)
         result = await db.execute(select(MatterDocument).where(MatterDocument.id == document_id))
         doc = result.scalar_one_or_none()
-
         if not doc:
             return {"status": "error", "message": "Document not found"}
 
-        doc.ingest_status = "processing"
-        doc.ingest_error = None
-        await db.commit()
-
-        await set_rls_org_context(db, doc.org_id)
-
         file_path = Path(doc.file_path)
         if not file_path.exists():
-            doc.ingest_status = "failed"
-            doc.ingest_error = "File not found on disk"
-            await db.commit()
-            return {"status": "error", "message": "File not found on disk"}
+            raise PermanentIngestError("File not found on disk")
 
         from services.document_parser import parse_document_ex
 
-        parsed = parse_document_ex(file_path, doc.filename)
+        try:
+            parsed = parse_document_ex(file_path, doc.filename)
+        except MemoryError:
+            raise
+        except Exception as exc:
+            raise PermanentIngestError(
+                f"Could not read this file; it may be damaged or password protected ({type(exc).__name__})"
+            ) from exc
         text = parsed.text
         ocr_used = parsed.ocr_used
         if not (text or "").strip():
-            doc.ingest_status = "failed"
-            doc.ingest_error = "No text extracted from document; upload TXT or enable OCR for scanned PDFs"
-            doc.ocr_used = ocr_used
-            await db.commit()
-            return {
-                "status": "error",
-                "message": doc.ingest_error,
-            }
+            raise PermanentIngestError(
+                "No text extracted from document; upload TXT or enable OCR for scanned PDFs", ocr_used=ocr_used
+            )
         chunk_items = hierarchical_chunk(text)
 
         if not chunk_items:
-            doc.ingest_status = "failed"
-            doc.ingest_error = "No text extracted from document"
-            await db.commit()
-            return {"status": "error", "message": "No text extracted from document"}
+            raise PermanentIngestError("No text extracted from document", ocr_used=ocr_used)
 
         await delete_by_document_id(db, document_id)
+        own_nodes = "SELECT id FROM graph_nodes WHERE document_id = :doc_id"
+        await db.execute(
+            sql(f"DELETE FROM graph_edges WHERE source_node_id IN ({own_nodes})"),  # nosec B608
+            {"doc_id": document_id},
+        )
+        await db.execute(sql("DELETE FROM graph_nodes WHERE document_id = :doc_id"), {"doc_id": document_id})
 
         embed_inputs: list[str] = []
         for item in chunk_items:
@@ -165,11 +217,11 @@ async def _process_document_async(document_id: uuid.UUID) -> dict:
                     db.add(edge)
                     edges_created += 1
 
-        doc.ingest_status = "processed"
-        doc.ocr_used = ocr_used
-        doc.ingest_error = None
+        if not await ingest_jobs.finish_document(db, document_id, claim, ocr_used=ocr_used):
+            # Another worker took the document over, or it was deleted: keep nothing from this run.
+            await db.rollback()
+            return {"status": "skipped", "message": "Superseded by another worker"}
         await db.commit()
-        import logging
 
         logging.getLogger("jurisguard.worker").info(
             "graph_yield doc_id=%s chunks=%s nodes=%s edges=%s ocr=%s",
@@ -187,8 +239,10 @@ async def _process_document_async(document_id: uuid.UUID) -> dict:
         }
 
 
-@celery_app.task
-def process_document_task(document_id_str: str):
+# acks_late + reject_on_worker_lost: the message stays in Redis until the job ends, so a crash does not lose it.
+# ignore_result: nothing reads the result, and publishing must not wait on the result backend.
+@celery_app.task(bind=True, acks_late=True, reject_on_worker_lost=True, ignore_result=True, max_retries=None)
+def process_document_task(self, document_id_str: str):
     """Run async ingest in an isolated event loop; dispose DB pool after each task."""
     doc_id = uuid.UUID(document_id_str)
 
@@ -198,6 +252,32 @@ def process_document_task(document_id_str: str):
                 return await _process_document_async(doc_id)
         finally:
             await engine.dispose()
+
+    try:
+        return asyncio.run(_run())
+    except Exception as exc:
+        # The database attempt count bounds claimed runs; this also bounds failures before a claim.
+        if not ingest_jobs.is_transient(exc) or self.request.retries >= ingest_jobs.MAX_RETRIES:
+            raise
+        raise self.retry(exc=exc, countdown=ingest_jobs.retry_delay(self.request.retries + 1))
+
+
+@celery_app.task(ignore_result=True)
+def sweep_documents_task():
+    """Every few minutes (beat): queue documents again whose job was lost, or fail them when out of attempts."""
+
+    async def _run() -> dict:
+        queued = 0
+        try:
+            async with async_session_factory() as db:
+                for document_id in await ingest_jobs.sweep_documents(db):
+                    # If the broker is down this raises, and the next sweep finds the document still waiting.
+                    process_document_task.delay(str(document_id))
+                    await ingest_jobs.mark_queued(db, document_id)
+                    queued += 1
+        finally:
+            await engine.dispose()
+        return {"queued": queued}
 
     return asyncio.run(_run())
 

@@ -74,13 +74,14 @@ Measured on the reference laptop, the same 24 questions at every level (`eval/re
 - **Repeats and rewordings skip the GPU.** An exact repeat comes from the cache in 37 ms. A rewording with the same
   cited provisions takes about 0.1 s (D-022): 27 of 45 test rewordings were served, with no wrong answer on 103 near
   misses.
-- **RAM.** The API and the worker each hold the embedding and reranking models in RAM (about 2.2 GB each); the MCP server
+- **RAM.** The API, the upload worker and the review worker each hold the embedding and reranking models in RAM (about 2.2 GB each); the MCP server
   a third copy. More workers multiply that. Embedding in one service the others call would share one copy.
 - **Corpus size.** Vector search stays fast with the HNSW index: 25 ms over the law corpus, and LegalBench-RAG's 182,914
   chunks were searched without trouble. Choosing documents by filename broke at 714 documents before D-007 tightened it;
   far larger collections would need it measured again.
-- **Ingest.** Embedding on the CPU takes about 0.5 s a chunk; a 1,000-page upload would take tens of minutes. The worker
-  queue absorbs it, but nothing is searchable until it finishes.
+- **Ingest.** Embedding on the CPU takes about 0.5 s a chunk; a 1,000-page upload would take tens of minutes. The upload
+  queue absorbs it, but nothing is searchable until it finishes. Contract reviews have their own queue and worker, so
+  neither blocks the other.
 
 ## Beyond one laptop (not measured)
 

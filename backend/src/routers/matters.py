@@ -286,7 +286,7 @@ async def upload_document(
 
         process_document_task.delay(str(doc.id))
     except Exception as e:
-        logger.warning("Could not trigger celery task: %s", e)
+        logger.warning("Could not queue processing; the periodic sweep will retry: %s", e)
 
     return doc
 
@@ -620,7 +620,11 @@ async def bulk_upload_documents(
         for doc_id in doc_ids:
             process_document_task.delay(doc_id)
     except Exception:
-        logger.warning("Could not queue processing for %d uploaded documents", len(doc_ids), exc_info=True)
+        logger.warning(
+            "Could not queue processing for %d uploaded documents; the periodic sweep will retry",
+            len(doc_ids),
+            exc_info=True,
+        )
 
     return {"uploaded": uploaded, "count": len(uploaded), "document_ids": doc_ids}
 
@@ -677,6 +681,10 @@ async def bulk_upload_files(
         for doc_id in doc_ids:
             process_document_task.delay(doc_id)
     except Exception:
-        logger.warning("Could not queue processing for %d uploaded documents", len(doc_ids), exc_info=True)
+        logger.warning(
+            "Could not queue processing for %d uploaded documents; the periodic sweep will retry",
+            len(doc_ids),
+            exc_info=True,
+        )
 
     return {"uploaded": uploaded, "count": len(uploaded), "document_ids": doc_ids}

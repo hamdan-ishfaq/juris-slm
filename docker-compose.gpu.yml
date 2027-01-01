@@ -24,3 +24,10 @@ services:
       RERANKER_DEVICE: cuda
       NVIDIA_VISIBLE_DEVICES: all
     gpus: all
+
+  # Same image as "worker"; contract reviews keep their own models off the GPU.
+  worker-reviews:
+    image: jurisguard-worker:gpu
+
+  beat:
+    image: jurisguard-worker:gpu
