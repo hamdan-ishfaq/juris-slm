@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react'
 import { api, isAdminRole } from '../lib/api'
+import { ErrorState, PageHeader, Skeleton } from '../ui'
 
-export default function SystemView({ status, currentUser, evalStatus, onRunEval }) {
+const yes = (ok) => (ok ? 'Reachable' : 'Not reachable')
+
+export default function SystemView({ status, failed, onRetry, currentUser, evalStatus, onRunEval }) {
   const [evalData, setEvalData] = useState(evalStatus)
+  const [evalFailed, setEvalFailed] = useState(false)
 
   useEffect(() => {
     if (!isAdminRole(currentUser?.role)) return
-    api('/api/v1/admin/eval-status').then(setEvalData).catch(() => {})
+    api('/api/v1/admin/eval-status', { quiet: true }).then(setEvalData).catch(() => setEvalFailed(true))
   }, [currentUser, evalStatus])
 
+  const header = <PageHeader title="System" lead="Which models are answering, and whether they are up." />
   if (!status) {
-    return <div className="card"><span className="spinner" /> Loading system status…</div>
+    return <>{header}{failed ? <ErrorState message="The server did not report its state." onRetry={onRetry} /> : <Skeleton label="Loading system status" />}</>
   }
 
   const tiers = status.model_tiers || {}
@@ -19,118 +24,70 @@ export default function SystemView({ status, currentUser, evalStatus, onRunEval 
   const logical = reports.logical
   const ragasNative = reports.ragas_native
   const latency = reports.latency
+  const hw = status.hardware
 
   return (
-    <div className="system-layout animate-fade">
-      <header className="view-header">
-        <div>
-          <h2>System</h2>
-          <p className="muted">Model tiers, retrieval stack, and quality metrics.</p>
-        </div>
-        <span className={`profile-banner ${status.llm_profile === 'airgap' ? 'airgap' : 'dev'}`}>
-          {status.llm_profile === 'airgap' ? '● Air-gap — zero cloud LLM' : '● Dev — OpenRouter generation'}
-        </span>
-      </header>
-
-      <div className="tier-grid">
-        <div className="tier-card card">
-          <span className="tier-label">T0 Retrieval</span>
-          <strong>Local always</strong>
-          <ul>
-            <li>Embedding: {status.models?.embedding_ready ? 'ready' : 'loading'}</li>
-            <li>Reranker: {status.models?.reranker_ready ? 'ready' : 'loading'}</li>
-            <li>Hybrid FTS: {retrieval.hybrid_search ? 'on' : 'off'}</li>
-            <li>Cache hit rate: {status.query_cache?.hit_rate != null ? `${(status.query_cache.hit_rate * 100).toFixed(1)}%` : '—'}</li>
-          </ul>
-        </div>
-        <div className="tier-card card">
-          <span className="tier-label">T1 Aux</span>
-          <strong>{tiers.aux?.model || status.aux_llm?.model || '—'}</strong>
-          <p>{status.aux_llm?.reachable ? 'Reachable' : 'Unreachable'}</p>
-          <small>HyDE · decompose · graph extract</small>
-        </div>
-        <div className="tier-card card accent">
-          <span className="tier-label">T2 Generation</span>
-          <strong>{tiers.generation?.model || status.llm?.model || '—'}</strong>
-          <p>{status.llm?.reachable ? 'Reachable' : 'Unreachable'}</p>
-          <small>RAG answers · analyze · compare</small>
-        </div>
-        <div className="tier-card card">
-          <span className="tier-label">T3 Fallback</span>
-          <strong>Extractive</strong>
-          <p>When model refuses context</p>
-        </div>
+    <>
+      {header}
+      <div className="card list-card">
+        <h3>Models</h3>
+        <dl className="defs">
+          <dt>Writes answers</dt>
+          <dd><span className="mono">{tiers.generation?.model || status.llm?.model || 'Unknown'}</span>, {yes(status.llm?.reachable)}</dd>
+          <dt>Small helper model</dt>
+          <dd><span className="mono">{tiers.aux?.model || status.aux_llm?.model || 'Unknown'}</span>, {yes(status.aux_llm?.reachable)}. Used for the wider search and for the graph.</dd>
+          <dt>Search models</dt>
+          <dd>Embedding: {status.models?.embedding_ready ? 'installed' : 'not installed'}. Reranker: {status.models?.reranker_ready ? 'installed' : 'not installed'}.</dd>
+          <dt>Word search too</dt>
+          <dd>{retrieval.hybrid_search ? 'On' : 'Off'}</dd>
+          <dt>Reused answers</dt>
+          <dd>{status.query_cache?.hit_rate != null ? `${(status.query_cache.hit_rate * 100).toFixed(1)}% of cached lookups` : 'No figure yet'}</dd>
+          <dt>If the model declines</dt>
+          <dd>The app quotes the sources instead.</dd>
+        </dl>
       </div>
 
-      {status.hardware && (
-        <div className="card" data-testid="hardware-panel">
-          <h4>Hardware / ML devices</h4>
-          <ul className="value-list">
-            {'llm_loaded' in status.hardware && status.hardware.llm_loaded === null && (
-              <li><strong>LLM</strong> — GPU share unknown: Ollama didn't answer</li>
-            )}
-            {status.hardware.llm_loaded && !status.hardware.llm_loaded.length && (
-              <li><strong>LLM</strong> — not loaded right now (Ollama loads it on the next question)</li>
-            )}
-            {(status.hardware.llm_loaded || []).map((m) => (
-              <li key={m.name}>
-                <strong>LLM {m.name}</strong> — {m.gpu_percent}% on the GPU
-              </li>
-            ))}
+      {hw && (
+        <div className="card list-card" data-testid="hardware-panel">
+          <h3>Hardware</h3>
+          <ul className="plain-list">
+            {'llm_loaded' in hw && hw.llm_loaded === null && <li><strong>LLM</strong>: GPU share unknown, Ollama didn't answer</li>}
+            {hw.llm_loaded && !hw.llm_loaded.length && <li><strong>LLM</strong>: not loaded right now (Ollama loads it on the next question)</li>}
+            {(hw.llm_loaded || []).map((m) => <li key={m.name}><strong>LLM {m.name}</strong>: {m.gpu_percent}% on the GPU</li>)}
+            <li><strong>GPU in the API container</strong>: {hw.cuda_available ? 'available' : 'not used'}</li>
             <li>
-              <strong>GPU in the API container</strong> — {status.hardware.cuda_available ? 'available' : 'not used'}
+              <strong>Embedding model</strong> (turns text into numbers for search) runs on: {hw.embedding_device || 'unknown'}
+              {hw.embedding_device_config && <span className="muted"> (setting: {hw.embedding_device_config})</span>}
             </li>
-            <li>
-              <strong>Embedding</strong> — {status.hardware.embedding_device || '—'}
-              {status.hardware.embedding_device_config && (
-                <span className="muted"> (config: {status.hardware.embedding_device_config})</span>
-              )}
-            </li>
-            <li>
-              <strong>Reranker</strong> — {status.hardware.reranker_device || '—'}
-            </li>
-            {status.hardware.airgap_latency_profile && (
-              <li><strong>Air-gap latency profile</strong> — enabled</li>
-            )}
+            <li><strong>Reranker</strong> (puts the best passages first) runs on: {hw.reranker_device || 'unknown'}</li>
+            {hw.airgap_latency_profile && <li><strong>Faster local settings</strong>: on</li>}
           </ul>
-          {!status.hardware.cuda_available && (
-            <p className="muted">Embedding and reranking run on the CPU so the LLM, served by Ollama, has the whole GPU. For GPU embedding and reranking in Docker: <code>make up-gpu</code>.</p>
-          )}
+          {!hw.cuda_available && <p className="muted">Search runs on the CPU so that the answering model has the whole GPU.</p>}
         </div>
       )}
 
       {isAdminRole(currentUser?.role) && status.environment === 'development' && (
-        <div className="card quality-panel">
+        <div className="card list-card">
           <div className="row spread">
-            <h4>Quality dashboard</h4>
-            <button type="button" className="btn btn-primary btn-sm" disabled={evalData?.running} onClick={onRunEval}>
+            <h3>Quality checks</h3>
+            <button type="button" className="btn btn-secondary btn-sm" disabled={evalData?.running} onClick={onRunEval}>
               {evalData?.running ? 'Running…' : 'Run full test suite'}
             </button>
           </div>
-          <div className="corpus-stats row">
-            <div className="stat-card card">
-              <span className="stat-num">{logical?.pass_rate != null ? `${(logical.pass_rate * 100).toFixed(1)}%` : logical?.passed != null ? `${logical.passed}/${logical.total}` : '—'}</span>
-              <span>Logical eval</span>
-            </div>
-            <div className="stat-card card">
-              <span className="stat-num">{ragasNative?.metrics?.faithfulness?.toFixed?.(2) ?? '—'}</span>
-              <span>RAGAS faithfulness</span>
-            </div>
-            <div className="stat-card card">
-              <span className="stat-num">{latency?.p95_ms != null ? `${latency.p95_ms}ms` : '—'}</span>
-              <span>Latency p95</span>
-            </div>
-          </div>
-          {evalData?.log?.length > 0 && (
-            <pre className="code-block sm">{evalData.log.slice(-8).join('\n')}</pre>
-          )}
+          {evalFailed && <p className="alert alert-error">The saved quality figures could not be read.</p>}
+          <dl className="defs">
+            <dt>Regression questions passed</dt>
+            <dd>{logical?.pass_rate != null ? `${(logical.pass_rate * 100).toFixed(1)}%` : logical?.passed != null ? `${logical.passed} of ${logical.total}` : 'Not run'}</dd>
+            <dt>RAGAS faithfulness</dt>
+            <dd>{ragasNative?.metrics?.faithfulness?.toFixed?.(2) ?? 'Not run'}</dd>
+            <dt>Slowest 1 in 20 answers</dt>
+            <dd>{latency?.p95_ms != null ? `${latency.p95_ms} ms` : 'Not run'}</dd>
+          </dl>
+          {evalData?.log?.length > 0 && <pre className="code-block">{evalData.log.slice(-8).join('\n')}</pre>}
         </div>
       )}
 
-      <div className="card">
-        <h4>Build</h4>
-        <p className="muted">Hash: {status.build_hash || '—'}</p>
-      </div>
-    </div>
+      <p className="muted">Build <span className="mono">{status.build_hash || 'unknown'}</span></p>
+    </>
   )
 }

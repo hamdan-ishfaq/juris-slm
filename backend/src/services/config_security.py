@@ -105,5 +105,27 @@ def warn_if_cloud_llm(cfg: Settings | None = None) -> None:
     )
 
 
+def model_location(cfg: Settings | None = None) -> str:
+    """Where question and document text goes for the model, from the real settings: "this_machine", "own_network" or "cloud".
+
+    Every address the app sends text to counts: the generation server and Ollama, which also runs the aux model.
+    """
+    s = cfg or _settings
+    provider = s.llm_provider.strip().lower()
+    if provider == "openrouter":
+        return "cloud"
+    urls = [s.ollama_base_url] + ([s.vllm_base_url] if provider == "vllm" else [])
+    places = set()
+    for url in urls:
+        host = urlparse(url.strip()).hostname or ""
+        if host in ("localhost", "host.docker.internal") or host.startswith("127.") or (host and "." not in host):
+            places.add("this_machine")
+        elif is_local_url(url):
+            places.add("own_network")
+        else:
+            places.add("cloud")
+    return next(p for p in ("cloud", "own_network", "this_machine") if p in places)
+
+
 def is_admin_role(role: str) -> bool:
     return role in ("org_admin", "owner")

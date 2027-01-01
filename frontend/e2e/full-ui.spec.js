@@ -87,8 +87,8 @@ test.describe('Full UI suite', () => {
 
   test('Corpus — stats and admin upload form', async ({ page }) => {
     await navTo(page, 'Corpus')
-    await expect(page.getByRole('heading', { name: 'Corpus' })).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByText(/total chunks/i)).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Corpus', exact: true })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText(/searchable passages/i)).toBeVisible()
     await expect(page.getByText(/upload law corpus/i)).toBeVisible()
   })
 

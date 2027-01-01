@@ -15,14 +15,14 @@ export const MATTER_PROMPTS = [
 ]
 
 export const NAV_ITEMS = [
-  { id: 'research', label: 'Research', desc: 'Law corpus Q&A', roles: 'all' },
-  { id: 'matters', label: 'Matters', desc: 'Documents & analysis', roles: 'all' },
-  { id: 'corpus', label: 'Corpus', desc: 'Indexed regulations', roles: 'admin' },
-  { id: 'graph', label: 'Graph', desc: 'Entity relationships', roles: 'all' },
-  { id: 'audit', label: 'Audit', desc: 'Activity log', roles: 'admin' },
-  { id: 'admin', label: 'Admin', desc: 'Users & roles', roles: 'admin' },
-  { id: 'help', label: 'Help', desc: 'User guide', roles: 'all' },
-  { id: 'system', label: 'System', desc: 'Models & health', roles: 'all' },
+  { id: 'research', label: 'Research', roles: 'all' },
+  { id: 'matters', label: 'Matters', roles: 'all' },
+  { id: 'corpus', label: 'Corpus', roles: 'admin' },
+  { id: 'graph', label: 'Graph', roles: 'all' },
+  { id: 'audit', label: 'Audit', roles: 'admin' },
+  { id: 'admin', label: 'Admin', roles: 'admin' },
+  { id: 'help', label: 'Help', roles: 'all' },
+  { id: 'system', label: 'System', roles: 'all' },
 ]
 
 export const CONFIDENTIALITY_LEVELS = [

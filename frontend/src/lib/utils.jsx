@@ -11,16 +11,11 @@ export function highlightSnippet(text, query) {
   )
 }
 
-export function confidenceLevel(score) {
-  if (score == null) return { label: 'Unverified', cls: 'neutral', pct: null }
-  if (score >= 0) return { label: 'Strong match', cls: 'high', pct: Math.min(100, Math.round(70 + score * 10)) }
-  if (score >= -2) return { label: 'Moderate', cls: 'medium', pct: Math.round(45 + (score + 2) * 15) }
-  return { label: 'Weak match', cls: 'low', pct: Math.max(10, Math.round(30 + score * 5)) }
-}
-
-export function riskColor(level) {
-  const map = { high: 'risk-high', medium: 'risk-medium', low: 'risk-low', green: 'risk-ok' }
-  return map[String(level).toLowerCase()] || 'risk-neutral'
+// The search engine's own score, put into words. No score, no claim.
+export function matchLevel(score) {
+  if (score == null) return ''
+  if (score >= 0) return 'Close match'
+  return score >= -2 ? 'Partial match' : 'Weak match'
 }
 
 export function formatDate(iso) {
@@ -32,10 +27,18 @@ export function formatDate(iso) {
   }
 }
 
-/** Render the model's **bold** markers as bold text; everything else stays plain text (no HTML is interpreted). */
-export function renderAnswer(text) {
+/**
+ * The model's **bold** markers become bold text and, when onCite is given, a [n] that names a source becomes a button.
+ * Everything else stays plain text (no HTML is interpreted).
+ */
+export function renderAnswer(text, onCite, count = 0) {
   if (!text) return text
-  return text.split(/(\*\*[^*\n]+\*\*)/g).map((part, i) =>
-    part.length > 4 && part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
-  )
+  return text.split(/(\*\*[^*\n]+\*\*|\[\d{1,2}\])/g).map((part, i) => {
+    if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
+    const n = /^\[(\d{1,2})\]$/.exec(part)?.[1]
+    if (onCite && n && n >= 1 && n <= count) {
+      return <button key={i} type="button" className="cite" aria-label={`Open source ${n}`} onClick={() => onCite(n - 1)}>{part}</button>
+    }
+    return part
+  })
 }

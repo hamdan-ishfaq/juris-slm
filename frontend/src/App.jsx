@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, apiStream, BusyError, clearToken, getToken, isAdminRole, setApiHandlers, setSession, setToken } from './lib/api'
-import LoginPage from './components/LoginPage'
-import Sidebar from './components/Sidebar'
+import StartPage from './components/StartPage'
+import AppShell from './ui/AppShell'
+import Tour, { LAST_STEP } from './components/Tour'
+import sample from './sample/sample.json'
+import { Wallpaper } from './ui'
 import ChatView from './components/ChatView'
 import MattersView from './components/MattersView'
 import ContractEditor from './components/ContractEditor'
@@ -26,7 +29,11 @@ export default function App() {
   const [loginError, setLoginError] = useState('')
   const [loginLoading, setLoginLoading] = useState(false)
   const [toast, setToast] = useState(null)
-  const [mobileNav, setMobileNav] = useState(false)
+  // The guided path: the step it is on, or null once it is skipped or closed.
+  const [tourStep, setTourStep] = useState(() => {
+    const saved = localStorage.getItem('jg-tour')
+    return saved === 'off' ? null : Number(saved) || 0
+  })
 
   const [message, setMessage] = useState('')
   const [answer, setAnswer] = useState('')
@@ -44,6 +51,11 @@ export default function App() {
   const [compareBusy, setCompareBusy] = useState(false)
 
   const [matters, setMatters] = useState([])
+  const [mattersState, setMattersState] = useState('loading')
+  const [docsState, setDocsState] = useState('ready')
+  const [statusFailed, setStatusFailed] = useState(false)
+  const [answerMode, setAnswerMode] = useState('llm')
+  const [chatFailed, setChatFailed] = useState('')
   const [matterId, setMatterId] = useState('')
   const [documents, setDocuments] = useState([])
   const [docId, setDocId] = useState('')
@@ -71,6 +83,8 @@ export default function App() {
   const [threadId, setThreadId] = useState('')
   const [evalStatus, setEvalStatus] = useState(null)
   const [exportModalOpen, setExportModalOpen] = useState(false)
+  const [sourceOpened, setSourceOpened] = useState(false)
+  const answerRef = useRef('')
   const [branding, setBranding] = useState(null)
 
   const isAdmin = isAdminRole(currentUser?.role)
@@ -90,7 +104,7 @@ export default function App() {
         clearToken()
         setTokenState('')
         setCurrentUser(null)
-        showToast('Session expired — please sign in again.', 'error')
+        showToast('Your session ended. Sign in again.', 'error')
       },
     })
   }, [showToast])
@@ -100,15 +114,18 @@ export default function App() {
       .then((r) => r.json())
       .then((b) => {
         setBranding(b)
-        if (b.brand_primary_color) {
-          document.documentElement.style.setProperty('--accent', b.brand_primary_color)
+        // A firm's own colour marks its name. The built-in default is left to the theme.
+        if (b.brand_primary_color && b.brand_primary_color !== '#5eead4') {
+          document.documentElement.style.setProperty('--brand', b.brand_primary_color)
         }
       })
       .catch(() => setBranding(null))
   }, [])
 
   const refreshMatters = useCallback(
-    () => api('/api/v1/matters').then((rows) => { setMatters(rows); return rows }).catch(() => { setMatters([]); return [] }),
+    () => api('/api/v1/matters')
+      .then((rows) => { setMatters(rows); setMattersState('ready'); return rows })
+      .catch(() => { setMatters([]); setMattersState('error'); return [] }),
     [],
   )
 
@@ -121,10 +138,20 @@ export default function App() {
     }
   }, [])
 
+  const loadStatus = useCallback(() => {
+    setStatusFailed(false)
+    api('/api/v1/status').then(setStatus).catch(() => { setStatus(null); setStatusFailed(true) })
+  }, [])
+
+  const loadCorpus = useCallback(() => {
+    setCorpusStats(null)
+    api('/api/v1/corpus/stats').then(setCorpusStats).catch(() => setCorpusStats({}))
+  }, [])
+
   useEffect(() => {
     if (!token) return
     loadUser()
-    api('/api/v1/status').then(setStatus).catch(() => setStatus(null))
+    loadStatus()
     refreshMatters()
     api('/api/v1/threads').then(setThreads).catch(() => setThreads([]))
   }, [token, loadUser])
@@ -140,8 +167,7 @@ export default function App() {
 
   useEffect(() => {
     if (!token || view !== 'corpus' || !isAdmin) return
-    setCorpusStats(null)
-    api('/api/v1/corpus/stats').then(setCorpusStats).catch(() => setCorpusStats({}))
+    loadCorpus()
   }, [token, view, isAdmin])
 
   useEffect(() => {
@@ -178,6 +204,7 @@ export default function App() {
           // A stored answer keeps its marks but not the check's report, unless it is the one just received.
           setSupport((current) => (lastAssistant.content === current?.answer ? current : null))
           setAnswer(lastAssistant.content)
+          setAnswerMode((mode) => (lastAssistant.content === answerRef.current ? mode : 'stored'))
           const src = lastAssistant.sources?.items || lastAssistant.sources || []
           setSources(Array.isArray(src) ? src : [])
         }
@@ -191,10 +218,11 @@ export default function App() {
       return undefined
     }
     let current = true // a reply for a matter no longer selected must not replace the list
+    setDocsState('loading')
     const refreshDocs = () => {
       api(`/api/v1/matters/${matterId}/documents`)
-        .then((docs) => current && setDocuments(docs))
-        .catch(() => current && setDocuments([]))
+        .then((docs) => { if (current) { setDocuments(docs); setDocsState('ready') } })
+        .catch(() => { if (current) { setDocuments([]); setDocsState('error') } })
     }
     refreshDocs()
     const docPoll = setInterval(refreshDocs, 2500)
@@ -251,6 +279,8 @@ export default function App() {
     setCacheMatch(null)
     setSupport(null)
     setChecking(false)
+    setChatFailed('')
+    setAnswerMode('llm')
     const payload = {
       message: q,
       use_law_corpus: useLawCorpus,
@@ -268,6 +298,8 @@ export default function App() {
           setSupport(ev.support ? { ...ev.support, answer: ev.answer } : null)
           finalAnswer = ev
           setAnswer(ev.answer || '')
+          answerRef.current = ev.answer || ''
+          setAnswerMode(ev.answer_mode || 'llm')
           setSources(ev.sources || [])
           setDraftReplaced(Boolean(ev.replaced))
           setCacheMatch(ev.cache_match || null)
@@ -288,8 +320,7 @@ export default function App() {
         } catch (err) {
           if (!(err instanceof BusyError)) throw err
           if (Date.now() + err.retryAfter * 1000 > giveUpAt) {
-            showToast(err.message, 'error')
-            return
+            throw err
           }
           const waitMs = err.retryAfter * 1000 + Math.random() * 2000
           setBusyNote(`Busy: other questions are ahead. Retrying in ${Math.ceil(waitMs / 1000)} s.`)
@@ -303,6 +334,8 @@ export default function App() {
           body: JSON.stringify(payload),
         })
         setAnswer(data.answer)
+        answerRef.current = data.answer
+        setAnswerMode(data.answer_mode || 'llm')
         setSupport(data.support ? { ...data.support, answer: data.answer } : null)
         setSources(data.sources || [])
         if (data.thread_id) {
@@ -310,10 +343,24 @@ export default function App() {
           api('/api/v1/threads').then(setThreads).catch(() => {})
         }
       }
+    } catch (e) {
+      setAnswer('')
+      setChatFailed(e.message || 'The server did not answer.')
     } finally {
       setBusyNote('')
       setChatBusy(false)
     }
+  }
+
+  const addSample = async () => {
+    const existing = documents.find((d) => d.filename === sample.filename)
+    if (existing) {
+      setDocId(existing.id)
+      return
+    }
+    const doc = await uploadDoc(new File([sample.text], sample.filename, { type: 'text/plain' }))
+    setDocId(doc.id)
+    setAnalyzeQ('How long does the duty of confidentiality last?')
   }
 
   const createMatter = async () => {
@@ -326,7 +373,7 @@ export default function App() {
   }
 
   const deleteMatter = async (id) => {
-    if (!window.confirm('Delete this matter and all documents?')) return
+    if (!window.confirm('Delete this matter and all its documents? This cannot be undone.')) return
     try {
       await api(`/api/v1/matters/${id}`, { method: 'DELETE' })
       await refreshMatters()
@@ -347,6 +394,7 @@ export default function App() {
       return exists ? prev.map((d) => (d.id === doc.id ? doc : d)) : [...prev, doc]
     })
     pollDocStatus(doc.id)
+    return doc
   }
 
   const uploadZip = async (file) => {
@@ -467,7 +515,7 @@ export default function App() {
       ])
       setGraph({ nodes: ent.entities || [], edges: edges.edges || [] })
       if (!(ent.entities || []).length && !(edges.edges || []).length) {
-        setGraphLoadError('Graph is empty — click Extract graph to run extraction on this document.')
+        setGraphLoadError('No graph is saved for this document yet. Choose “Extract graph”.')
       }
     } catch (e) {
       setGraphLoadError(e.message || 'Failed to load graph')
@@ -483,7 +531,7 @@ export default function App() {
     setGraphLoadError('')
     try {
       const res = await api(`/api/v1/matters/${matterId}/documents/${docId}/graph-extract`, { method: 'POST' })
-      showToast(`Graph extracted: ${res.nodes} entities, ${res.edges} relationships`, 'success')
+      showToast(`Found ${res.nodes} names and terms, and ${res.edges} links`, 'success')
       await loadGraph()
     } catch (e) {
       setGraphLoadError(e.message || 'Graph extraction failed')
@@ -591,21 +639,49 @@ export default function App() {
     setEvalStatus({ running: true })
   }
 
-  const viewTitle = {
-    research: 'Research',
-    matters: 'Matters',
-    corpus: 'Corpus',
-    graph: 'Graph',
-    audit: 'Audit',
-    admin: 'Admin',
-    help: 'Help',
-    system: 'System',
-  }[view] || view
+  // A step is done when the real thing has happened. Later steps are never skipped over.
+  const sampleDoc = documents.find((d) => d.filename === sample.filename)
+  const sampleReady = sampleDoc && (sampleDoc.ingest_status === 'processed' || docStatuses[sampleDoc.id]?.status === 'processed')
+  const done = [
+    view === 'matters' && Boolean(matterId),
+    Boolean(sampleReady),
+    Boolean(analyzeResult && analyzeResult.document_id === docId),
+    sourceOpened,
+    view === 'audit',
+  ]
+  useEffect(() => {
+    if (!token || tourStep === null || tourStep >= LAST_STEP || !done[tourStep]) return
+    if (tourStep === 1 && sampleDoc) setDocId(sampleDoc.id)
+    // Without audit rights there is nothing to open, so the path ends at the source.
+    const next = tourStep === 3 && currentUser && !isAdmin ? LAST_STEP : tourStep + 1
+    localStorage.setItem('jg-tour', String(next))
+    setTourStep(next)
+  }, [token, tourStep, done.join()])
+
+  // After a reload in the middle of the path, choosing the matter again is enough: the sample is picked for the reader.
+  useEffect(() => {
+    if (tourStep >= 2 && tourStep < LAST_STEP && !docId && sampleDoc) setDocId(sampleDoc.id)
+  }, [tourStep, docId, sampleDoc?.id])
+
+  const skipTour = () => {
+    localStorage.setItem('jg-tour', 'off')
+    setTourStep(null)
+  }
+  const restartTour = () => {
+    localStorage.setItem('jg-tour', '0')
+    setTourStep(0)
+    setAnalyzeResult(null)
+    setSourceOpened(false)
+    setMatterId('')
+    setDocId('')
+    setView('matters')
+  }
 
   if (!token) {
     return (
       <>
-        <LoginPage
+        <Wallpaper />
+        <StartPage
           email={email}
           setEmail={setEmail}
           password={password}
@@ -621,38 +697,35 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
-      <Sidebar
-        active={view}
+    <>
+      <Wallpaper />
+      <AppShell
+        view={view}
         onNavigate={setView}
-        profile={status?.llm_profile}
-        model={status?.model_tiers?.generation?.model}
         isAdmin={isAdmin}
-        mobileOpen={mobileNav}
-        onToggleMobile={() => setMobileNav((v) => !v)}
-        onCloseMobile={() => setMobileNav(false)}
+        user={currentUser}
         branding={branding}
-      />
-      <div className="main-area">
-        <header className="topbar">
-          <div className="topbar-left">
-            <h1>{viewTitle}</h1>
-            {currentUser && <small className="muted">{currentUser.email} · {currentUser.role}</small>}
-          </div>
-          <div className="topbar-right">
-            <select className="select-compact" value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Query language">
-              <option value="en">EN</option>
-              <option value="de">DE</option>
-            </select>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>Sign out</button>
-          </div>
-        </header>
-        <main className="content">
+        lang={lang}
+        setLang={setLang}
+        onLogout={logout}
+      >
+          {tourStep !== null && (
+            <Tour
+              step={tourStep}
+              view={view}
+              isAdmin={isAdmin}
+              reading={Boolean(sampleDoc) && !sampleReady}
+              onNavigate={setView}
+              onSkip={skipTour}
+            />
+          )}
           {view === 'research' && (
             <ChatView
               message={message}
               setMessage={setMessage}
               answer={answer}
+              answerMode={answerMode}
+              failed={chatFailed}
               draftReplaced={draftReplaced}
               cacheMatch={cacheMatch}
               support={support}
@@ -680,6 +753,11 @@ export default function App() {
           {view === 'matters' && (
             <MattersView
               matters={matters}
+              mattersState={mattersState}
+              docsState={docsState}
+              onReload={() => { refreshMatters(); const id = matterId; setMatterId(''); setTimeout(() => setMatterId(id), 0) }}
+              onAddSample={addSample}
+              onOpenSource={() => setSourceOpened(true)}
               matterId={matterId}
               setMatterId={setMatterId}
               documents={documents}
@@ -739,19 +817,18 @@ export default function App() {
               loadError={graphLoadError}
             />
           )}
-          {view === 'corpus' && (isAdmin ? <CorpusView stats={corpusStats} loading={corpusStats === null} isAdmin={isAdmin} /> : (
-            <div className="card alert alert-warn">Corpus admin view requires org_admin or owner role.</div>
+          {view === 'corpus' && (isAdmin ? <CorpusView stats={corpusStats} loading={corpusStats === null} isAdmin={isAdmin} onRetry={loadCorpus} /> : (
+            <p className="card alert alert-warn">Only administrators can manage the law texts.</p>
           ))}
           {view === 'audit' && <AuditView isAdmin={isAdmin} />}
           {view === 'admin' && (isAdmin ? <AdminView currentUser={currentUser} /> : (
-            <div className="card alert alert-warn">Admin view requires org_admin or owner role.</div>
+            <p className="card alert alert-warn">Only administrators can manage users.</p>
           ))}
-          {view === 'help' && <HelpView />}
+          {view === 'help' && <HelpView onRestartTour={restartTour} />}
           {view === 'system' && (
-            <SystemView status={status} currentUser={currentUser} evalStatus={evalStatus} onRunEval={runEval} />
+            <SystemView status={status} failed={statusFailed} onRetry={loadStatus} currentUser={currentUser} evalStatus={evalStatus} onRunEval={runEval} />
           )}
-        </main>
-      </div>
+      </AppShell>
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       <ExportModal
         open={exportModalOpen}
@@ -766,6 +843,6 @@ export default function App() {
           firmName: branding?.brand_name || 'JurisGuard',
         }}
       />
-    </div>
+    </>
   )
 }

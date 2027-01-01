@@ -1,16 +1,7 @@
+import { EmptyState, PageHeader } from '../ui'
+
 export default function GraphView({
-  matters,
-  matterId,
-  setMatterId,
-  documents,
-  docId,
-  setDocId,
-  graph,
-  onLoad,
-  onExtract,
-  loading,
-  extractLoading,
-  loadError,
+  matters, matterId, setMatterId, documents, docId, setDocId, graph, onLoad, onExtract, loading, extractLoading, loadError,
 }) {
   const nodes = graph.nodes || []
   const byId = new Map(nodes.map((n) => [String(n.id), n.name]))
@@ -23,103 +14,78 @@ export default function GraphView({
   const selectedMatter = matters.find((m) => m.id === matterId)
 
   return (
-    <div className="graph-layout animate-fade">
-      <header className="view-header">
-        <div>
-          <h2>Knowledge graph</h2>
-          <p className="muted">Contract entities extracted from processed documents.</p>
-        </div>
-        <div className="row">
-          <button type="button" className="btn btn-secondary" disabled={!docId || extractLoading} onClick={onExtract}>
-            {extractLoading ? 'Extracting…' : 'Extract graph'}
-          </button>
-          <button type="button" className="btn btn-primary" disabled={!docId || loading} onClick={onLoad}>
-            {loading ? 'Loading…' : 'Load graph'}
-          </button>
-        </div>
-      </header>
-
-      {!matters.length && (
-        <div className="card alert alert-warn">
-          No matters yet. Go to <strong>Matters</strong> → <strong>+ New matter</strong>, upload a contract, then return here.
-        </div>
-      )}
+    <>
+      <PageHeader title="Graph" lead="The parties, terms and links the app found in one contract.">
+        <button type="button" className="btn btn-secondary" disabled={!docId || loading} onClick={onLoad}>
+          {loading ? 'Loading…' : 'Show saved graph'}
+        </button>
+        <button type="button" className="btn btn-primary" disabled={!docId || extractLoading} onClick={onExtract}>
+          {extractLoading ? 'Extracting…' : 'Extract graph'}
+        </button>
+      </PageHeader>
 
       <div className="matters-toolbar card">
-        <label className="field-inline">
+        <label className="field">
           <span>Matter</span>
           <select value={matterId} onChange={(e) => { setMatterId(e.target.value); setDocId('') }}>
             <option value="">Select…</option>
-            {matters.map((m) => (
-              <option key={m.id} value={m.id}>{m.name}</option>
-            ))}
+            {matters.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
         </label>
-        <label className="field-inline">
+        <label className="field">
           <span>Document</span>
           <select value={docId} onChange={(e) => setDocId(e.target.value)} disabled={!matterId}>
-            <option value="">{processedDocs.length ? 'Select…' : 'No processed docs'}</option>
-            {processedDocs.map((d) => (
-              <option key={d.id} value={d.id}>{d.filename}</option>
-            ))}
+            <option value="">{processedDocs.length ? 'Select…' : 'No processed documents'}</option>
+            {processedDocs.map((d) => <option key={d.id} value={d.id}>{d.filename}</option>)}
           </select>
         </label>
-        {selectedMatter && (
-          <span className="muted">{processedDocs.length} processed document{processedDocs.length === 1 ? '' : 's'}</span>
-        )}
+        {selectedMatter && <p className="muted">{processedDocs.length} processed document{processedDocs.length === 1 ? '' : 's'}</p>}
       </div>
 
-      {matterId && !processedDocs.length && (
-        <div className="card alert alert-warn">
-          No processed documents in <strong>{selectedMatter?.name || 'this matter'}</strong>.
-          Upload a contract in Matters and wait for status <strong>processed</strong>.
-        </div>
-      )}
-
-      {loadError && (
-        <div className="card alert alert-warn">{loadError}</div>
-      )}
-
-      <div className="graph-stats row">
-        <div className="stat-card card"><span className="stat-num">{nodes.length}</span><span>Entities</span></div>
-        <div className="stat-card card"><span className="stat-num">{edges.length}</span><span>Relationships</span></div>
-      </div>
+      {loadError && <p className="alert alert-warn" role="alert">{loadError}</p>}
+      {extractLoading && <p className="muted" role="status"><span className="spinner" aria-hidden="true" /> Reading the contract. This can take a while.</p>}
 
       {!hasGraph ? (
-        <div className="empty-graph card" data-testid="graph-empty">
-          <div className="graph-empty-icon" aria-hidden>◇</div>
-          <p className="muted graph-empty-text">
-            {docId
-              ? <>Document selected. Click <strong>Extract graph</strong>, then <strong>Load graph</strong>.</>
-              : <>Select a matter and processed document above to begin.</>}
+        <EmptyState title="Nothing to show yet" data-testid="graph-empty">
+          <p className="muted">
+            {!matters.length
+              ? 'Create a matter under Matters and add a contract to it first.'
+              : matterId && !processedDocs.length
+                ? 'This matter has no processed document. Add one under Matters and wait until it is processed.'
+                : docId
+                  ? 'Choose “Extract graph” to have the app read this document, or “Show saved graph” if it was done before.'
+                  : 'Choose a matter and one of its documents above.'}
           </p>
-        </div>
+        </EmptyState>
       ) : (
-        <div className="graph-panels">
-          <div className="card">
-            <h4>Entities</h4>
-            <ul className="entity-list">
-              {nodes.map((n, i) => (
-                <li key={n.id || i} className="animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
-                  <span className="entity-type">{n.type || 'entity'}</span>
-                  <strong>{n.name}</strong>
-                  {n.description && <p>{n.description}</p>}
-                </li>
-              ))}
-            </ul>
+        <>
+          <p className="muted">{nodes.length} names and terms, {edges.length} links between them. A model found these, so check them against the contract.</p>
+          <div className="two">
+            <div className="card list-card">
+              <h3>Names and terms</h3>
+              <ul className="entity-list plain-list">
+                {nodes.map((n, i) => (
+                  <li key={n.id || i}>
+                    <strong>{n.name}</strong> <span className="muted">({n.type || 'term'})</span>
+                    {n.description && <p className="muted">{n.description}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="card list-card">
+              <h3>Links</h3>
+              <ul className="plain-list">
+                {edges.map((e, i) => (
+                  <li key={e.id || i}>
+                    {nodeName(e.source)} <strong>{String(e.type || e.relation || 'relates to').replace(/_/g, ' ').toLowerCase()}</strong> {nodeName(e.target)}
+                  </li>
+                ))}
+                {!edges.length && <li className="muted">No links were found.</li>}
+              </ul>
+            </div>
           </div>
-          <div className="card">
-            <h4>Edges</h4>
-            <ul className="edge-list">
-              {edges.map((e, i) => (
-                <li key={e.id || i}>
-                  <span>{nodeName(e.source)}</span> <code>{e.type || e.relation}</code> <span>{nodeName(e.target)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        </>
       )}
-    </div>
+    </>
   )
 }

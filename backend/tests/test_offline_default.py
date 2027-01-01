@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 from config import Settings
-from services.config_security import validate_settings, warn_if_cloud_llm
+from services.config_security import model_location, validate_settings, warn_if_cloud_llm
 
 REPO = Path(__file__).resolve().parents[2]
 FRONTEND = REPO / "frontend"
@@ -115,3 +115,19 @@ def test_cloud_call_is_refused_without_opt_in(monkeypatch):
         asyncio.run(llm_client._openrouter_generate([{"role": "user", "content": "x"}]))
     with pytest.raises(RuntimeError, match="CLOUD_LLM_OPT_IN"):
         asyncio.run(drain())
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        ({"LLM_PROVIDER": "ollama", "OLLAMA_BASE_URL": "http://host.docker.internal:11434"}, "this_machine"),
+        ({"LLM_PROVIDER": "ollama", "OLLAMA_BASE_URL": "http://ollama:11434"}, "this_machine"),
+        ({"LLM_PROVIDER": "ollama", "OLLAMA_BASE_URL": "http://192.168.1.20:11434"}, "own_network"),
+        ({"LLM_PROVIDER": "ollama", "OLLAMA_BASE_URL": "https://ollama.example.com"}, "cloud"),
+        ({"LLM_PROVIDER": "openrouter", "OLLAMA_BASE_URL": "http://localhost:11434"}, "cloud"),
+        ({"LLM_PROVIDER": "vllm", "OLLAMA_BASE_URL": "http://localhost:11434",
+          "VLLM_BASE_URL": "https://api.example.com/v1"}, "cloud"),
+    ],
+)
+def test_the_ui_is_told_where_text_goes(env, expected):
+    assert model_location(Settings(**env)) == expected

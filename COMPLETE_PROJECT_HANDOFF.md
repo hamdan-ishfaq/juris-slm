@@ -506,7 +506,7 @@ Base `http://localhost:8002`. OpenAPI at `/docs` when `EXPOSE_OPENAPI=true`.
 
 | Area | Endpoints |
 |---|---|
-| Public | `GET /health`, `GET /api/v1/config/branding` |
+| Public | `GET /health`, `GET /api/v1/config/branding` (includes `model_location`: `this_machine`, `own_network` or `cloud`) |
 | Metrics | `GET /metrics`: open in development; in production needs `Authorization: Bearer $METRICS_TOKEN`, 404 otherwise |
 | MCP | `POST :8003/mcp`, a separate service: read-only tools `search_law`, `get_article`, `check_citation`; bearer token checked against `MCP_TOKEN_SHA256` (D-018) |
 | Status | `GET /api/v1/status` (JWT) |
@@ -534,8 +534,10 @@ stream, analyse and compare answer 429 with `Retry-After` (seconds) and `retry_a
 `frontend/`, React 18 + Vite 5, no router library (view state in `App.jsx`), API client `src/lib/api.js`, custom CSS.
 A queued question shows "N questions ahead of yours, about M s"; a 429 shows "Busy … retrying in N s" and is retried
 after `Retry-After` plus up to 2 s of jitter for up to three minutes, never by a second, non-streaming request (D-021).
-Components: `LoginPage`, `Sidebar`, `ChatView` (streams answers), `SourcePanel`, `MattersView`, `ContractEditor`,
-`GraphView`, `CorpusView`, `AuditView`, `AdminView`, `SystemView`, `HelpView`, `ExportModal`, `Toast`, `Icons`.
+Components: `StartPage` (public, with the stored sample in `src/sample/sample.json`, and sign-in), `Tour` (first-run
+guided path), `ChatView` (streams answers), `SourcePanel`, `MattersView`, `AnalysisResult`, `ContractEditor`,
+`GraphView`, `CorpusView`, `AuditView`, `AdminView`, `SystemView`, `HelpView`, `ExportModal`, `Toast`. The top bar and
+shared states are in `src/ui/`; colours and type are at the top of `src/styles.css`.
 
 | Mode | Command | URL |
 |---|---|---|
