@@ -2,7 +2,10 @@
 
 Needs a migrated, disposable PostgreSQL and a disposable Redis; embeddings are stubbed. Skipped unless both are set:
 
-    INGEST_TEST_DATABASE_URL=postgresql+asyncpg://user@host:port/db  INGEST_TEST_REDIS_URL=redis://host:port/6
+    INGEST_TEST_DATABASE_URL=postgresql+asyncpg://juris_app:pw@host:port/db  INGEST_TEST_REDIS_URL=redis://host:port/6
+
+The code under test uses INGEST_TEST_DATABASE_URL, the app's role. Rows are seeded and read back with
+INGEST_TEST_OWNER_DATABASE_URL (the same URL when unset), because row-level security hides them from the app's role.
 """
 import asyncio
 import os
@@ -21,6 +24,7 @@ from sqlalchemy.pool import NullPool
 
 DATABASE_URL = os.environ.get("INGEST_TEST_DATABASE_URL", "")
 REDIS_URL = os.environ.get("INGEST_TEST_REDIS_URL", "")
+OWNER_URL = os.environ.get("INGEST_TEST_OWNER_DATABASE_URL", "") or DATABASE_URL
 pytestmark = pytest.mark.skipif(not (DATABASE_URL and REDIS_URL), reason="INGEST_TEST_DATABASE_URL/REDIS_URL not set")
 
 import worker  # noqa: E402
@@ -58,7 +62,7 @@ def stack(monkeypatch):
 
 def _sql(*statements, **params):
     async def run():
-        engine = create_async_engine(DATABASE_URL, poolclass=NullPool)
+        engine = create_async_engine(OWNER_URL, poolclass=NullPool)
         async with engine.begin() as conn:
             for statement in statements:
                 result = await conn.execute(text(statement), params)

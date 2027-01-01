@@ -225,7 +225,7 @@ Needs Docker, and optionally an NVIDIA GPU. [Ollama](https://ollama.com) runs on
 ```bash
 git clone https://github.com/hamdan-ishfaq/juris-slm.git
 cd juris-slm
-cp .env.example .env          # set AUTH_SECRET_KEY (32+ characters)
+cp .env.example .env          # set AUTH_SECRET_KEY (32+ characters) and APP_DB_PASSWORD
 python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-ci.txt   # host tools; or: uv venv -p 3.12 .venv
 
 ollama pull qwen3:8b
@@ -261,6 +261,47 @@ LLAMA_ARG_CACHE_RAM=0 OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 ollama se
 | 5433 | Postgres |
 | 6380 | Redis |
 | 11434 | Ollama, on the host |
+
+### Database roles
+
+PostgreSQL keeps organisations apart with row-level security. That only works because the app doesn't log in as the
+owner of the tables:
+
+| Role | Used by | Rights |
+|---|---|---|
+| `juris` (owner) | the `migrate` service, the law ingest, benchmarks | everything; the policies don't apply to it |
+| `juris_app` | API, workers, beat, MCP server | only what the code does; no superuser, no `BYPASSRLS` |
+
+- Every table with organisation data has a policy on `app.org_id`, which the app sets for each transaction. With no
+  value set, no organisation's rows are returned. The shared law is readable by all and writable only by the owner.
+- Login, signup and jobs have to find an organisation before they can set it. They call `SECURITY DEFINER` functions
+  that return an organisation id and nothing else. There is no bypass setting.
+- The API refuses to start if `DATABASE_URL` logs in as a role that skips the policies. `RLS_ENABLED=false` turns
+  off only this check, for local development with the owner role.
+- What this protects against: a query that forgets or gets wrong its organisation filter. It doesn't protect against
+  someone who can run any SQL as `juris_app`, who could set `app.org_id` to another organisation.
+- Keyword search is slower under the policies, because PostgreSQL can't use the full-text index ahead of them. On
+  50,000 synthetic chunks, an organisation holding half of them went from 3 ms to 43 ms. Vector search kept the same
+  recall and about the same latency.
+
+#### Upgrading an existing install
+
+An existing database volume has no `juris_app` role. Migration 024 creates it, and the `migrate` service sets its
+password from `APP_DB_PASSWORD` each time it runs, so changing the value and running it again rotates the password.
+
+```bash
+docker compose exec -T db pg_dump -U juris -Fc juris_db > before_024.dump   # back up first
+echo "APP_DB_PASSWORD=$(openssl rand -hex 24)" >> .env                      # letters and digits only: it goes into a URL
+docker compose stop api worker worker-reviews beat
+docker compose build api worker
+docker compose run --rm migrate
+docker compose up -d
+```
+
+Add `-f docker-compose.offline.yml` or the other override files you use to each command. Rows from before
+organisations existed are moved to the default organisation. Without Compose, run `alembic upgrade head` with the
+owner's `DATABASE_URL` and `APP_DB_PASSWORD` set, then point the app's `DATABASE_URL` at `juris_app`. The API image no
+longer runs migrations when it starts.
 
 ### Offline
 

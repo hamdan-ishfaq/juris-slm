@@ -44,6 +44,7 @@ from schemas_phase4 import (
 from services import gpu_gate
 from services.access_control import can_upload_confidentiality
 from services.audit_log import log_audit
+from services.rls import org_id_for_email
 from services.upload_security import read_upload_bounded, safe_upload_filename
 
 logger = logging.getLogger(__name__)
@@ -166,9 +167,11 @@ async def invite_member(
 
     target_res = await db.execute(select(User).where(User.email == body.email.lower()))
     target = target_res.scalar_one_or_none()
-    if not target:
+    # Accounts in other organisations are hidden by row-level security, so ask for the organisation alone.
+    target_org_id = target.org_id if target else await org_id_for_email(db, body.email.lower())
+    if not target and not target_org_id:
         raise HTTPException(status_code=404, detail="User not found")
-    if user.org_id and target.org_id and user.org_id != target.org_id:
+    if user.org_id and target_org_id and user.org_id != target_org_id:
         raise HTTPException(status_code=400, detail="User must belong to the same organization")
 
     existing = await db.execute(

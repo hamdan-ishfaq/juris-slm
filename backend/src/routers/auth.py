@@ -12,6 +12,7 @@ from rate_limit import limiter, rate_limit_exempt
 from schemas import LoginRequest, RefreshRequest, RegisterRequest, TokenResponse, UserResponse
 from services.dev_master import token_extra_for_user
 from services.refresh_token import issue_refresh_token, rotate_refresh_token
+from services.rls import org_id_for_slug, set_rls_org_context, use_org_of_email
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -33,11 +34,12 @@ def _token_for_user(user: User) -> str:
 
 
 async def _ensure_default_org(db: AsyncSession) -> Organization:
-    result = await db.execute(select(Organization).where(Organization.slug == "default-org"))
-    org = result.scalar_one_or_none()
-    if org:
-        return org
-    org = Organization(name="Default Organization", slug="default-org")
+    org_id = await org_id_for_slug(db, "default-org")
+    if org_id:
+        await set_rls_org_context(db, org_id)
+        return await db.get(Organization, org_id)
+    org = Organization(id=uuid.uuid4(), name="Default Organization", slug="default-org")
+    await set_rls_org_context(db, org.id)
     db.add(org)
     await db.flush()
     return org
@@ -48,8 +50,8 @@ async def _ensure_default_org(db: AsyncSession) -> Organization:
 async def register(request: Request, body: RegisterRequest, db: AsyncSession = Depends(get_db)):
     if not settings.registration_open:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Registration is disabled")
-    existing = await db.execute(select(User).where(User.email == body.email.lower()))
-    if existing.scalar_one_or_none():
+    # Emails are unique across organisations; this also covers accounts the caller can't read.
+    if await use_org_of_email(db, body.email.lower()):
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Email already registered")
     try:
         pwd_hash = hash_password(body.password)
@@ -62,13 +64,11 @@ async def register(request: Request, body: RegisterRequest, db: AsyncSession = D
         base_slug = slugify_org_name(body.org_name)
         slug = base_slug
         suffix = 0
-        while True:
-            clash = await db.execute(select(Organization).where(Organization.slug == slug))
-            if not clash.scalar_one_or_none():
-                break
+        while await org_id_for_slug(db, slug):
             suffix += 1
             slug = f"{base_slug}-{suffix}"[:64]
         org = Organization(id=uuid.uuid4(), name=body.org_name.strip(), slug=slug)
+        await set_rls_org_context(db, org.id)
         db.add(org)
         await db.flush()
         role = "owner"
@@ -93,6 +93,7 @@ async def register(request: Request, body: RegisterRequest, db: AsyncSession = D
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit("5/minute", exempt_when=rate_limit_exempt)
 async def login(request: Request, body: LoginRequest, db: AsyncSession = Depends(get_db)):
+    await use_org_of_email(db, body.email.lower())
     result = await db.execute(select(User).where(User.email == body.email.lower()))
     user = result.scalar_one_or_none()
     if user is None:

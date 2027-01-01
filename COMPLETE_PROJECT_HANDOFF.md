@@ -577,7 +577,7 @@ ingest bumps the cache's corpus version (D-021, D-022).
 
 - JWT HS256 access tokens (15 min) and hashed refresh tokens (7 days); bcrypt passwords.
 - Org roles `member` → `matter_lead` → `org_admin` → `owner`; matter roles `viewer` → `editor` → `owner`;
-  confidentiality tiers `internal` / `restricted` / `privileged` (`services/access_control.py`). RLS on by default.
+  confidentiality tiers `internal` / `restricted` / `privileged` (`services/access_control.py`). Row-level security applies to the app's role `juris_app` (migration 024); migrations and the law ingest run as the owner in the `migrate` service. See README, Database roles.
 - Dev master user (`DEV_MASTER_ENABLED`) for local eval and E2E only.
 
 `validate_settings()` (`services/config_security.py`) stops a production start when: dev master is on, registration is

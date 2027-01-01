@@ -140,6 +140,10 @@ async def submit_feedback(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if body.thread_id:
+        thread = await db.get(ChatThread, body.thread_id)
+        if not thread or thread.user_id != user.id:
+            raise HTTPException(status_code=404, detail="Thread not found")
     fb = AnswerFeedback(
         id=uuid.uuid4(),
         user_id=user.id,

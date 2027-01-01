@@ -81,7 +81,7 @@ if [[ "$FRESH" == "1" ]]; then
     fi
     sleep 2
   done
-  run_gate "alembic_migrate" docker compose run --rm --no-deps api alembic upgrade head
+  run_gate "alembic_migrate" docker compose run --rm migrate
   run_gate "docker_up" docker compose up -d --remove-orphans
   echo "Waiting for API health..."
   API_OK=0
@@ -113,7 +113,7 @@ if [[ "$FRESH" == "1" ]]; then
   fi
   run_gate "fix_upload_perms" docker compose run --user root --rm worker chown -R juris:juris /app/src/data/uploads
   echo "Ingesting law corpus (fresh DB)..."
-  run_gate "ingest_law" docker compose exec -T api python /app/src/ingest_law.py --force
+  run_gate "ingest_law" docker compose run --rm -T migrate python /app/src/ingest_law.py --force
 else
   echo "BRUTAL_FRESH=0 — skipping volume wipe; using running stack"
 fi
