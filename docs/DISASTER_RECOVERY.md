@@ -28,6 +28,8 @@ Keep both off the machine. The dump holds personal data and contracts, so store 
 ```bash
 docker compose up -d db
 docker compose exec -T db createdb -U juris juris_db            # if it doesn't exist
+# The dump holds the app role's rights but not the role itself; on a new server create it first (ignore "already exists").
+docker compose exec -T db psql -U juris -d postgres -c "CREATE ROLE juris_app LOGIN"
 docker compose exec -T db pg_restore -U juris -d juris_db --clean --if-exists --no-owner < juris_db_YYYY-MM-DD.dump
 docker run --rm -v jurisguard_uploads_data:/u -v "$PWD":/in alpine tar xzf /in/uploads_YYYY-MM-DD.tgz -C /u
 make up && make check-llm-gpu

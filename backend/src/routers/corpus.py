@@ -20,8 +20,8 @@ async def stats(
 
 @router.post("/ingest-law")
 async def ingest_law_trigger(_user: User = Depends(get_current_user)):
-    """Run ingest via CLI: docker compose exec api python /app/src/ingest_law.py"""
+    """Run ingest via CLI: docker compose run --rm migrate python /app/src/ingest_law.py"""
     return {
-        "message": "Run law ingest with: docker compose exec api python /app/src/ingest_law.py",
+        "message": "Run law ingest with: docker compose run --rm migrate python /app/src/ingest_law.py",
         "note": "Heavy CPU job; not run inline to avoid API timeout.",
     }

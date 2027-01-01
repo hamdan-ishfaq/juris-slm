@@ -12,7 +12,7 @@ from services import gpu_gate
 from services.advanced_chunking import hierarchical_chunk
 from services.contextual_retrieval import build_embedding_text
 from services.embeddings import embed_texts
-from services.rls import bypass_rls, set_rls_org_context
+from services.rls import set_rls_org_context, use_org_of_corpus_source, use_org_of_user
 from services import ingest_jobs
 from services.ingest_jobs import PermanentIngestError
 from services.document_routing import document_description
@@ -80,10 +80,7 @@ async def _process_document_async(document_id: uuid.UUID) -> dict:
 async def _ingest_claimed_document(document_id: uuid.UUID, claim: ingest_jobs.Claim) -> dict:
     """Write chunks, graph and the "processed" status in one transaction."""
     async with async_session_factory() as db:
-        if claim.org_id is None:
-            await bypass_rls(db)
-        else:
-            await set_rls_org_context(db, claim.org_id)
+        await set_rls_org_context(db, claim.org_id)
         result = await db.execute(select(MatterDocument).where(MatterDocument.id == document_id))
         doc = result.scalar_one_or_none()
         if not doc:
@@ -296,6 +293,7 @@ def gap_analysis_task(job_id: str):
         update_job(job_id, status="running", progress_step="review_contract")
         try:
             async with async_session_factory() as db:
+                await use_org_of_user(db, uuid.UUID(meta["user_id"]))
                 user = await db.get(User, uuid.UUID(meta["user_id"]))
                 if not user:
                     raise ValueError("User not found")
@@ -335,6 +333,7 @@ def chat_task(job_id: str):
         update_job(job_id, status="running", progress_step="retrieve")
         try:
             async with async_session_factory() as db:
+                await use_org_of_user(db, uuid.UUID(meta["user_id"]))
                 user = await db.get(User, uuid.UUID(meta["user_id"]))
                 if not user:
                     raise ValueError("User not found")
@@ -411,6 +410,7 @@ def ingest_corpus_task(source_id: str):
         from services.corpus_ingest import ingest_file_corpus
 
         async with async_session_factory() as db:
+            await use_org_of_corpus_source(db, uuid.UUID(source_id))
             src = await db.get(CorpusSource, uuid.UUID(source_id))
             if not src:
                 return {"status": "error", "message": "Source not found"}

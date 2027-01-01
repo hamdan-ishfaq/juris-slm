@@ -32,7 +32,7 @@ ps:
 	$(COMPOSE) ps
 
 migrate:
-	$(COMPOSE) exec api alembic upgrade head
+	$(COMPOSE) run --rm migrate
 
 models:
 	$(PY) scripts/download_assets.py --models --only bge-m3,reranker
@@ -74,7 +74,7 @@ eval-native:
 
 retrieval-gate:
 	$(COMPOSE) exec -T db sh -c "dropdb -U juris --if-exists juris_gate && createdb -U juris juris_gate"
-	$(COMPOSE) exec -T -e DATABASE_URL=postgresql+asyncpg://juris:juris_password@db:5432/juris_gate api alembic upgrade head
+	$(COMPOSE) run --rm -T -e DATABASE_URL=postgresql+asyncpg://juris:juris_password@db:5432/juris_gate migrate
 	DATABASE_URL=postgresql+asyncpg://juris:juris_password@localhost:5433/juris_gate .venv/bin/python scripts/run_retrieval_gate.py
 
 bench:
@@ -142,7 +142,7 @@ ingest-law:
 	.venv/bin/python scripts/run_ingest_law.py --force
 
 ingest-law-docker:
-	$(COMPOSE) exec api python /app/src/ingest_law.py --force
+	$(COMPOSE) run --rm migrate python /app/src/ingest_law.py --force
 
 download-law:
 	$(PY) scripts/download_assets.py --datasets --only gdpr,bgb,bdsg,eu_ai_act

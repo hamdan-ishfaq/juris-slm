@@ -22,7 +22,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.pool import NullPool
 
 from config import settings
-from services.rls import bypass_rls
+from services.rls import SET_ORG_SQL, set_rls_org_context, use_org_of_document
 
 logger = logging.getLogger("jurisguard.worker")
 
@@ -70,14 +70,15 @@ def is_transient(exc: BaseException) -> bool:
 @dataclass
 class Claim:
     token: uuid.UUID
-    org_id: uuid.UUID | None
+    org_id: uuid.UUID
     attempt: int
 
 
 async def claim_document(db: AsyncSession, document_id: uuid.UUID) -> Claim | None:
     """Take the document if nobody else holds it. Commits. Returns None when there is nothing for this worker to do."""
     token = uuid.uuid4()
-    await bypass_rls(db)
+    if await use_org_of_document(db, document_id) is None:
+        return None
     row = (
         await db.execute(
             text(
@@ -127,7 +128,7 @@ async def release_document(
     db: AsyncSession, document_id: uuid.UUID, claim: Claim, *, status: str, error: str, ocr_used: bool = False
 ) -> None:
     """Give up the claim as "pending" (will be retried) or "failed". Does nothing if the claim was taken over. Commits."""
-    await bypass_rls(db)
+    await set_rls_org_context(db, claim.org_id)
     await db.execute(
         text(
             """
@@ -144,7 +145,16 @@ async def release_document(
 
 async def sweep_documents(db: AsyncSession) -> list[uuid.UUID]:
     """Release abandoned claims, fail documents out of attempts, and return the ids to queue again. Commits."""
-    await bypass_rls(db)
+    orgs = await db.execute(text("SELECT ingest_orgs_with_work(:stale)"), {"stale": PENDING_STALE_SECONDS})
+    ids: list[uuid.UUID] = []
+    for org_id in orgs.scalars().all():
+        await set_rls_org_context(db, org_id)
+        ids += await _sweep_organisation(db)
+        await db.commit()
+    return ids
+
+
+async def _sweep_organisation(db: AsyncSession) -> list[uuid.UUID]:
     await db.execute(
         text(
             f"""
@@ -177,13 +187,11 @@ async def sweep_documents(db: AsyncSession) -> list[uuid.UUID]:
         ),
         {"stale": PENDING_STALE_SECONDS},
     )
-    ids += [i for i in waiting.scalars() if i not in ids]
-    await db.commit()
-    return ids
+    return ids + [i for i in waiting.scalars() if i not in ids]
 
 
 async def mark_queued(db: AsyncSession, document_id: uuid.UUID) -> None:
-    await bypass_rls(db)
+    await use_org_of_document(db, document_id)
     await db.execute(
         text("UPDATE matter_documents SET ingest_queued_at = now() WHERE id = :id AND ingest_status = 'pending'"),
         {"id": document_id},
@@ -196,6 +204,7 @@ class Heartbeat:
 
     def __init__(self, document_id: uuid.UUID, claim: Claim):
         self._params = {"id": document_id, "token": claim.token, "lease": LEASE_SECONDS}
+        self._org_id = str(claim.org_id)
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
@@ -213,8 +222,7 @@ class Heartbeat:
         while not self._stop.wait(LEASE_SECONDS / 4):
             try:
                 with engine.begin() as conn:
-                    if settings.rls_enabled:
-                        conn.execute(text("SELECT set_config('app.bypass_rls', 'on', true)"))
+                    conn.execute(SET_ORG_SQL, {"org_id": self._org_id})
                     conn.execute(
                         text(
                             "UPDATE matter_documents SET ingest_lease_until = now() + make_interval(secs => :lease) "

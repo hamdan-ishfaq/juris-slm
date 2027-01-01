@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import settings
 from db import RefreshToken, User
+from services.rls import use_org_of_refresh_token
 
 
 def _hash_token(raw: str) -> str:
@@ -47,6 +48,7 @@ async def rotate_refresh_token(
     user_agent: str | None = None,
 ) -> tuple[User, str] | None:
     token_hash = _hash_token(raw_token)
+    await use_org_of_refresh_token(db, token_hash)
     result = await db.execute(
         select(RefreshToken).where(
             RefreshToken.token_hash == token_hash,

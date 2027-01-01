@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 
 from fastapi import Request
 from sqlalchemy import select
@@ -9,6 +10,7 @@ from sqlalchemy import select
 from auth_utils import decode_token, hash_password
 from config import settings
 from db import Organization, User, async_session_factory
+from services.rls import org_id_for_slug, set_rls_org_context, use_org_of_email
 
 logger = logging.getLogger(__name__)
 
@@ -65,22 +67,27 @@ async def ensure_dev_master_user() -> None:
 
     email = settings.dev_master_email.lower().strip()
     async with async_session_factory() as db:
-        org_res = await db.execute(select(Organization).where(Organization.slug == "default-org"))
-        org = org_res.scalar_one_or_none()
-        if org is None:
-            org = Organization(name="Default Organization", slug="default-org")
-            db.add(org)
+        default_org_id = await org_id_for_slug(db, "default-org")
+        if default_org_id is None:
+            default_org_id = uuid.uuid4()
+            await set_rls_org_context(db, default_org_id)
+            db.add(Organization(id=default_org_id, name="Default Organization", slug="default-org"))
             await db.flush()
 
+        # An existing account stays in its organisation: the app's database role can't move rows between two.
+        current_org_id = await use_org_of_email(db, email)
+        await set_rls_org_context(db, current_org_id or default_org_id)
         user_res = await db.execute(select(User).where(User.email == email))
         user = user_res.scalar_one_or_none()
+        if current_org_id not in (None, default_org_id):
+            logger.warning("Dev master account is not in default-org; leaving its organisation unchanged")
         pwd_hash = hash_password(settings.dev_master_password)
         if user is None:
             user = User(
                 email=email,
                 password_hash=pwd_hash,
                 role="owner",
-                org_id=org.id,
+                org_id=default_org_id,
             )
             db.add(user)
             await db.flush()
@@ -88,7 +95,6 @@ async def ensure_dev_master_user() -> None:
         else:
             user.password_hash = pwd_hash
             user.role = "owner"
-            user.org_id = org.id
             logger.info("Dev master account updated")
         _dev_master_user_id = str(user.id)
         await db.commit()

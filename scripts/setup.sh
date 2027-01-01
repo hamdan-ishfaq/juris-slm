@@ -92,14 +92,14 @@ for i in $(seq 1 30); do
 done
 
 echo "Running migrations..."
-docker compose exec -T api alembic upgrade head
+docker compose run --rm -T migrate
 
 echo "Seeding admin user..."
-docker compose exec -T \
+docker compose run --rm -T \
   -e ADMIN_EMAIL="$ADMIN_EMAIL" \
   -e ADMIN_PASSWORD="$ADMIN_PASSWORD" \
   -e ORG_NAME="$ORG_NAME" \
-  api python /app/scripts/seed_admin.py || \
+  migrate python /app/scripts/seed_admin.py || \
   ADMIN_EMAIL="$ADMIN_EMAIL" ADMIN_PASSWORD="$ADMIN_PASSWORD" ORG_NAME="$ORG_NAME" \
     DATABASE_URL="${DATABASE_URL:-postgresql+asyncpg://juris:juris_password@localhost:5433/juris_db}" \
     python3 "$ROOT/scripts/seed_admin.py"

@@ -22,6 +22,7 @@ from rate_limit import limiter
 from routers import admin, audit, auth, chat, contracts, corpus, corpus_admin, export, matters, metrics, public_config, threads, workflows
 from services.config_security import is_admin_role, validate_settings, warn_if_cloud_llm
 from services.llm_client import llm_profile, model_tiers_status
+from services.rls import role_bypasses_rls
 
 logger = logging.getLogger(__name__)
 
@@ -81,8 +82,14 @@ async def startup_event():
     try:
         async with engine.begin() as conn:
             await conn.execute(text("SELECT 1"))
+            bypasses = settings.rls_enabled and await role_bypasses_rls(conn)
     except Exception as e:
         raise RuntimeError(f"Database connection failed on startup: {e}") from e
+    if bypasses:
+        raise RuntimeError(
+            "DATABASE_URL logs in as a role that skips row-level security (superuser, BYPASSRLS or table owner). "
+            "Use the juris_app role (see README, Database roles), or set RLS_ENABLED=false for local development."
+        )
 
     from services.dev_master import ensure_dev_master_user
 

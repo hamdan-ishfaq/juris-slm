@@ -32,6 +32,9 @@ services:
     ports: !reset []
     networks: [internal]
 
+  migrate:
+    networks: [internal]
+
   api:
     ports: !reset []
     networks: [internal]

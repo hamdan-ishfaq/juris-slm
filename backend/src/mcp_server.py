@@ -19,6 +19,7 @@ from sqlalchemy import select
 from config import settings
 from db import User, async_session_factory
 from services.audit_log import log_audit, question_hash
+from services.rls import use_org_of_email
 from services.law_graph import (
     LAWS,
     cited_in_question,
@@ -44,6 +45,7 @@ server = MCPServer(
 
 
 async def _caller(db) -> User:
+    await use_org_of_email(db, settings.mcp_user_email)
     user = (await db.execute(select(User).where(User.email == settings.mcp_user_email))).scalar_one_or_none()
     if user is None:
         raise RuntimeError("MCP_USER_EMAIL doesn't name a user")

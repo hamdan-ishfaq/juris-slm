@@ -4,6 +4,8 @@ name: jurisguard
 x-worker: &worker
   image: jurisguard-worker
   depends_on:
+    migrate:
+      condition: service_completed_successfully
     db:
       condition: service_healthy
     cache:
@@ -11,7 +13,7 @@ x-worker: &worker
   env_file:
     - .env
   environment:
-    DATABASE_URL: postgresql+asyncpg://juris:juris_password@db:5432/juris_db
+    DATABASE_URL: postgresql+asyncpg://juris_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@db:5432/juris_db
     REDIS_URL: redis://cache:6379/0
     OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
     OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
@@ -79,12 +81,11 @@ services:
       timeout: 5s
       retries: 5
 
-  api:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    ports:
-      - "8002:8000"
+  # Runs once before the others, as the owner role: migrations, and the app role's password (APP_DB_PASSWORD).
+  # The law ingest runs here too, because the app's role can't write the shared law.
+  migrate:
+    image: jurisguard-api
+    pull_policy: never  # uses the image built by "api"
     depends_on:
       db:
         condition: service_healthy
@@ -94,6 +95,38 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+asyncpg://juris:juris_password@db:5432/juris_db
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      REDIS_URL: redis://cache:6379/0
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      EMBEDDING_MODEL_PATH: /app/data/models/bge-m3
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/alembic:/app/alembic
+      - ./backend/alembic.ini:/app/alembic.ini
+      - ./scripts:/app/scripts:ro
+      - ./data:/app/data
+      - hf_cache:/home/juris/.cache/huggingface
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    image: jurisguard-api
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://juris_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@db:5432/juris_db
       REDIS_URL: redis://cache:6379/0
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
@@ -161,12 +194,14 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql+asyncpg://juris:juris_password@db:5432/juris_db
+      DATABASE_URL: postgresql+asyncpg://juris_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@db:5432/juris_db
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
       EMBEDDING_MODEL_PATH: /app/data/models/bge-m3
