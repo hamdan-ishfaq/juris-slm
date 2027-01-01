@@ -3,7 +3,7 @@ import os
 import sys
 from logging.config import fileConfig
 from alembic import context
-from sqlalchemy import pool
+from sqlalchemy import pool, text
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 # Add src to path
@@ -35,11 +35,23 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def set_app_role_password(connection) -> None:
+    """Give the app's role (migration 024) the password from APP_DB_PASSWORD, on every upgrade so it can be rotated."""
+    password = os.environ.get("APP_DB_PASSWORD")
+    if not password or not connection.execute(text("SELECT 1 FROM pg_roles WHERE rolname = 'juris_app'")).scalar():
+        return
+    statement = connection.execute(
+        text("SELECT format('ALTER ROLE juris_app PASSWORD %L', CAST(:password AS text))"), {"password": password}
+    ).scalar_one()
+    connection.exec_driver_sql(statement)
+
+
 def do_run_migrations(connection):
     context.configure(connection=connection, target_metadata=target_metadata)
 
     with context.begin_transaction():
         context.run_migrations()
+        set_app_role_password(connection)
 
 
 async def run_async_migrations():

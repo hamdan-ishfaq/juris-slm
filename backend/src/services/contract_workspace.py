@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from db import DocumentVersion, MatterDocument, User
 from services.contract_clauses import extract_clauses
 from services.document_parser import parse_document
+from services.ml_executor import run_blocking
 
 
 def content_diff_hash(prev: str | None, new: str) -> str:
@@ -32,7 +33,7 @@ async def ensure_initial_version(db: AsyncSession, doc: MatterDocument, user: Us
     latest = await get_latest_version(db, doc.id)
     if latest:
         return latest
-    text = parse_document(Path(doc.file_path), doc.filename)
+    text = await run_blocking(parse_document, Path(doc.file_path), doc.filename)
     clauses = extract_clauses(text)
     version = DocumentVersion(
         id=uuid.uuid4(),

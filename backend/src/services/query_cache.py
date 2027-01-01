@@ -8,6 +8,7 @@ on 103 held-out near misses this served no wrong answer and answered 27 of 45 re
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import json
@@ -82,25 +83,38 @@ def bump_corpus_version() -> None:
         logger.warning("Could not bump the corpus version; cached answers may be stale for up to the TTL", exc_info=True)
 
 
-def _semantic_lookup(client, question: str, vector_fn, org_id: str | None) -> dict | None:
+def _semantic_candidates(client, question: str, org_id: str | None) -> list[dict]:
+    """Cached entries with the same provisions and laws. No embedding is needed to find them."""
     entries = client.lrange(_index_key(client, org_id), 0, -1)
     signature = cache_signature(question)
-    candidates = [e for e in (json.loads(raw) for raw in entries) if e["sig"] == signature]
-    if not candidates:
-        return None  # nothing to compare with, so no embedding is computed
-    vector = vector_fn()
+    return [e for e in (json.loads(raw) for raw in entries) if e["sig"] == signature]
+
+
+def _best_candidate(candidates: list[dict], vector: np.ndarray) -> tuple[dict, float] | None:
     best, best_sim = None, settings.semantic_cache_threshold
     for entry in candidates:
         cached_vec = np.frombuffer(base64.b64decode(entry["vec"]), dtype=np.float32)
         sim = float(cached_vec @ vector)
         if sim >= best_sim:
             best, best_sim = entry, sim
-    if best is None:
-        return None
-    raw = client.get(best["key"])
+    return None if best is None else (best, best_sim)
+
+
+def _fetch_candidate(client, entry: dict, similarity: float) -> dict | None:
+    raw = client.get(entry["key"])
     if not raw:
         return None
-    return {**json.loads(raw), "cache_match": {"question": best["q"], "similarity": round(best_sim, 4)}}
+    return {**json.loads(raw), "cache_match": {"question": entry["q"], "similarity": round(similarity, 4)}}
+
+
+def _semantic_lookup(client, question: str, vector_fn, org_id: str | None) -> dict | None:
+    candidates = _semantic_candidates(client, question, org_id)
+    if not candidates:
+        return None  # nothing to compare with, so no embedding is computed
+    match = _best_candidate(candidates, vector_fn())
+    if match is None:
+        return None
+    return _fetch_candidate(client, match[0], match[1])
 
 
 def get_cached_answer(
@@ -132,6 +146,22 @@ def get_cached_answer(
     return None
 
 
+def _store(question: str, payload: dict, org_id: str | None, vector) -> None:
+    try:
+        client = _client()
+        key = _cache_key(client, question, org_id=org_id)
+        client.setex(key, settings.query_cache_ttl_seconds, json.dumps(payload))
+        if vector is not None:
+            index = _index_key(client, org_id)
+            entry = {"q": question, "sig": cache_signature(question), "key": key,
+                     "vec": base64.b64encode(np.asarray(vector, dtype=np.float32).tobytes()).decode()}
+            client.lpush(index, json.dumps(entry))
+            client.ltrim(index, 0, settings.semantic_cache_max_entries - 1)
+            client.expire(index, settings.query_cache_ttl_seconds)
+    except Exception:
+        logger.warning("Query cache write failed", exc_info=True)
+
+
 def set_cached_answer(
     question: str,
     *,
@@ -143,17 +173,86 @@ def set_cached_answer(
 ) -> None:
     if not _usable(use_law_corpus, document_id):
         return
+    vector = vector_fn() if settings.semantic_cache_enabled and vector_fn is not None else None
+    _store(question, payload, org_id, vector)
+
+
+# Async variants for request code. Redis calls run on a thread; the question embedding is awaited on the bounded
+# executor, so it never runs on the event loop. The embedding is only computed when a semantic entry could match.
+
+def _lookup_before_embedding(question: str, org_id: str | None, want_semantic: bool) -> tuple[str, object]:
     try:
         client = _client()
-        key = _cache_key(client, question, org_id=org_id)
-        client.setex(key, settings.query_cache_ttl_seconds, json.dumps(payload))
-        if settings.semantic_cache_enabled and vector_fn is not None:
-            vector = vector_fn()
-            index = _index_key(client, org_id)
-            entry = {"q": question, "sig": cache_signature(question), "key": key,
-                     "vec": base64.b64encode(np.asarray(vector, dtype=np.float32).tobytes()).decode()}
-            client.lpush(index, json.dumps(entry))
-            client.ltrim(index, 0, settings.semantic_cache_max_entries - 1)
-            client.expire(index, settings.query_cache_ttl_seconds)
+        raw = client.get(_cache_key(client, question, org_id=org_id))
+        if raw:
+            _CACHE_STATS["hits"] += 1
+            return "hit", json.loads(raw)
+        if want_semantic:
+            candidates = _semantic_candidates(client, question, org_id)
+            if candidates:
+                return "candidates", candidates
     except Exception:
-        logger.warning("Query cache write failed", exc_info=True)
+        logger.warning("Query cache read failed", exc_info=True)
+        return "miss", None
+    _CACHE_STATS["misses"] += 1
+    return "miss", None
+
+
+def _lookup_after_embedding(question: str, candidates: list[dict], vector: np.ndarray) -> dict | None:
+    try:
+        client = _client()
+        match = _best_candidate(candidates, vector)
+        hit = _fetch_candidate(client, match[0], match[1]) if match else None
+    except Exception:
+        logger.warning("Query cache read failed", exc_info=True)
+        return None
+    if hit:
+        _CACHE_STATS["semantic_hits"] += 1
+        return hit
+    _CACHE_STATS["misses"] += 1
+    return None
+
+
+async def get_cached_answer_async(
+    question: str,
+    *,
+    use_law_corpus: bool,
+    document_id: str | None,
+    org_id: str | None = None,
+    embed=None,
+) -> dict | None:
+    """Like get_cached_answer. ``embed`` is an async function returning the question's normalised embedding."""
+    if not _usable(use_law_corpus, document_id):
+        return None
+    kind, value = await asyncio.to_thread(
+        _lookup_before_embedding, question, org_id, settings.semantic_cache_enabled and embed is not None
+    )
+    if kind != "candidates":
+        return value
+    try:
+        vector = await embed()
+    except Exception:
+        logger.warning("Query cache could not embed the question; treating it as a miss", exc_info=True)
+        _CACHE_STATS["misses"] += 1
+        return None
+    return await asyncio.to_thread(_lookup_after_embedding, question, value, vector)
+
+
+async def set_cached_answer_async(
+    question: str,
+    *,
+    use_law_corpus: bool,
+    document_id: str | None,
+    payload: dict,
+    org_id: str | None = None,
+    embed=None,
+) -> None:
+    if not _usable(use_law_corpus, document_id):
+        return
+    vector = None
+    if settings.semantic_cache_enabled and embed is not None:
+        try:
+            vector = await embed()
+        except Exception:
+            logger.warning("Query cache could not embed the question; storing the exact entry only", exc_info=True)
+    await asyncio.to_thread(_store, question, payload, org_id, vector)

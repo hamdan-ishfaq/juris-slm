@@ -66,7 +66,7 @@ def test_offline_override_puts_services_on_an_internal_network_with_one_publishe
     assert override["networks"]["internal"]["internal"] is True
 
     services = override["services"]
-    for name in ("db", "cache", "api", "worker", "ollama", "mcp"):
+    for name in ("db", "cache", "migrate", "api", "worker", "ollama", "mcp"):
         assert services[name]["networks"] == ["internal"], name
         assert not services[name].get("ports"), name
 

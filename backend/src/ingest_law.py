@@ -15,6 +15,7 @@ from db import async_session_factory
 from services.contextual_retrieval import build_embedding_text
 from services.embeddings import embed_texts
 from services.law_chunking import chunk_law_text
+from services.rls import role_bypasses_rls
 from services.vector_store import delete_by_document_id, insert_chunk
 
 LAW_FILES = [
@@ -83,6 +84,8 @@ async def main(force: bool = False, graph_only: bool = False) -> None:
 
     if graph_only:
         async with async_session_factory() as db:
+            if not await role_bypasses_rls(db):
+                raise SystemExit("Run this as the owner role: docker compose run --rm migrate python /app/src/ingest_law.py --graph-only")
             print(f"Citation graph rebuilt: {await rebuild_law_graph(db)}")
         bump_corpus_version()
         return
@@ -94,6 +97,9 @@ async def main(force: bool = False, graph_only: bool = False) -> None:
         # Nothing to ingest would otherwise end with "Done. Total chunks: 0" and exit cleanly.
         raise SystemExit(f"No law files in {root}. Run: make download-law")
     async with async_session_factory() as db:
+        if not await role_bypasses_rls(db):
+            # The app's role can read the shared law but not write it.
+            raise SystemExit("Run the law ingest as the owner role: docker compose run --rm migrate python /app/src/ingest_law.py")
         for filename, source, title, doc_id in LAW_FILES:
             total += await ingest_file(db, root / filename, source, title, doc_id, force=force)
         await db.execute(

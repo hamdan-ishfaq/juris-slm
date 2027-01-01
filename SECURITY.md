@@ -35,7 +35,7 @@ Cross-org access must return **404** (not 403) for existence hiding — verified
 - [ ] Disable `REGISTRATION_OPEN` once accounts are created  
 - [ ] Enable TLS at reverse proxy  
 - [ ] Restrict `ALLOWED_ORIGINS`  
-- [ ] Enable `RLS_ENABLED=true` for Postgres defense-in-depth  
+- [ ] Set a strong `APP_DB_PASSWORD` and keep `RLS_ENABLED=true`, so the app can't run as a role that skips row-level security  
 - [ ] Run `GET /api/v1/audit/verify` after upgrades  
 
 ---

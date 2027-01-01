@@ -32,7 +32,7 @@ ps:
 	$(COMPOSE) ps
 
 migrate:
-	$(COMPOSE) exec api alembic upgrade head
+	$(COMPOSE) run --rm migrate
 
 models:
 	$(PY) scripts/download_assets.py --models --only bge-m3,reranker
@@ -54,7 +54,7 @@ test:
 	cd backend && PYTHONPATH=src:tests ../.venv/bin/pytest tests/ -v --tb=short
 
 test-unit:
-	cd backend && PYTHONPATH=src:tests ../.venv/bin/pytest tests/test_access_control.py tests/test_security.py tests/test_rbac_eval.py tests/test_rrf.py tests/test_keyword_search.py tests/test_document_routing.py tests/test_rag_context.py tests/test_citation_verifier.py tests/test_law_chunking.py tests/test_law_download.py tests/test_contextual_retrieval.py tests/test_query_decompose.py tests/test_advanced_chunking.py tests/test_golden_datasets.py tests/test_eval_offline.py tests/test_dev_master.py tests/test_config_security.py tests/test_upload_security.py tests/test_eval_matching.py tests/test_llm_routing.py tests/test_playbook.py tests/test_rag_guards.py tests/test_answer_mode.py tests/test_ollama_options.py tests/test_ollama_chat.py tests/test_stage_timing.py tests/test_tracing.py tests/test_stream_verified.py tests/test_query_enhance.py tests/test_gap_analysis.py tests/test_contract_clauses.py tests/test_audit_chain.py tests/test_phase10.py tests/test_document_parser.py tests/test_law_references.py tests/test_law_graph.py tests/test_contract_review.py tests/test_mcp_server.py tests/test_upload_removal.py tests/test_query_cache.py tests/test_gpu_gate.py -v --tb=short
+	cd backend && PYTHONPATH=src:tests ../.venv/bin/pytest tests/test_access_control.py tests/test_security.py tests/test_rbac_eval.py tests/test_rrf.py tests/test_keyword_search.py tests/test_document_routing.py tests/test_rag_context.py tests/test_citation_verifier.py tests/test_law_chunking.py tests/test_law_download.py tests/test_contextual_retrieval.py tests/test_query_decompose.py tests/test_advanced_chunking.py tests/test_golden_datasets.py tests/test_eval_offline.py tests/test_dev_master.py tests/test_config_security.py tests/test_upload_security.py tests/test_eval_matching.py tests/test_llm_routing.py tests/test_playbook.py tests/test_rag_guards.py tests/test_answer_mode.py tests/test_ollama_options.py tests/test_ollama_chat.py tests/test_stage_timing.py tests/test_tracing.py tests/test_stream_verified.py tests/test_query_enhance.py tests/test_gap_analysis.py tests/test_contract_clauses.py tests/test_audit_chain.py tests/test_phase10.py tests/test_document_parser.py tests/test_law_references.py tests/test_law_graph.py tests/test_contract_review.py tests/test_mcp_server.py tests/test_upload_removal.py tests/test_query_cache.py tests/test_gpu_gate.py tests/test_async_offload.py tests/test_vllm_client.py -v --tb=short
 
 test-integration:
 	cd backend && PYTHONPATH=src:tests ../.venv/bin/pytest tests/ -v -m integration --tb=short
@@ -74,7 +74,7 @@ eval-native:
 
 retrieval-gate:
 	$(COMPOSE) exec -T db sh -c "dropdb -U juris --if-exists juris_gate && createdb -U juris juris_gate"
-	$(COMPOSE) exec -T -e DATABASE_URL=postgresql+asyncpg://juris:juris_password@db:5432/juris_gate api alembic upgrade head
+	$(COMPOSE) run --rm -T -e DATABASE_URL=postgresql+asyncpg://juris:juris_password@db:5432/juris_gate migrate
 	DATABASE_URL=postgresql+asyncpg://juris:juris_password@localhost:5433/juris_gate .venv/bin/python scripts/run_retrieval_gate.py
 
 bench:
@@ -142,7 +142,7 @@ ingest-law:
 	.venv/bin/python scripts/run_ingest_law.py --force
 
 ingest-law-docker:
-	$(COMPOSE) exec api python /app/src/ingest_law.py --force
+	$(COMPOSE) run --rm migrate python /app/src/ingest_law.py --force
 
 download-law:
 	$(PY) scripts/download_assets.py --datasets --only gdpr,bgb,bdsg,eu_ai_act

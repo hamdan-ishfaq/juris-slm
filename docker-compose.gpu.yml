@@ -3,6 +3,14 @@
 # Usage: make up-gpu   (or: make gpu-build && make gpu-up)
 
 services:
+  # Same image as "api"; the law ingest runs here.
+  migrate:
+    image: jurisguard-api:gpu
+    environment:
+      EMBEDDING_DEVICE: cuda
+      NVIDIA_VISIBLE_DEVICES: all
+    gpus: all
+
   api:
     image: jurisguard-api:gpu
     build:

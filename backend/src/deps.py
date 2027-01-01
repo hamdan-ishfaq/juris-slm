@@ -12,7 +12,7 @@ from auth_utils import decode_token
 from db import Matter, MatterDocument, MatterMember, User, get_db
 from services.access_control import can_access_confidentiality, matter_role_at_least
 from services.org_isolation import accessible_matter_predicate, assert_matter_org
-from services.rls import set_rls_org_context
+from services.rls import use_org_of_user
 
 security = HTTPBearer()
 
@@ -30,13 +30,13 @@ async def get_current_user(
     except ValueError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
 
+    await use_org_of_user(db, user_id)
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
     if user.disabled_at is not None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account disabled")
-    await set_rls_org_context(db, user.org_id)
     return user
 
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
 from pathlib import Path
@@ -44,6 +45,7 @@ from schemas_phase4 import (
 from services import gpu_gate
 from services.access_control import can_upload_confidentiality
 from services.audit_log import log_audit
+from services.rls import org_id_for_email
 from services.upload_security import read_upload_bounded, safe_upload_filename
 
 logger = logging.getLogger(__name__)
@@ -166,9 +168,11 @@ async def invite_member(
 
     target_res = await db.execute(select(User).where(User.email == body.email.lower()))
     target = target_res.scalar_one_or_none()
-    if not target:
+    # Accounts in other organisations are hidden by row-level security, so ask for the organisation alone.
+    target_org_id = target.org_id if target else await org_id_for_email(db, body.email.lower())
+    if not target and not target_org_id:
         raise HTTPException(status_code=404, detail="User not found")
-    if user.org_id and target.org_id and user.org_id != target.org_id:
+    if user.org_id and target_org_id and user.org_id != target_org_id:
         raise HTTPException(status_code=400, detail="User must belong to the same organization")
 
     existing = await db.execute(
@@ -416,12 +420,13 @@ async def reextract_document_graph(
         raise HTTPException(status_code=400, detail="Document must be processed before graph extraction")
 
     from services.document_parser import parse_document_ex
+    from services.ml_executor import run_blocking
 
     file_path = Path(doc.file_path)
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Document file not found on disk")
 
-    parsed = parse_document_ex(file_path, doc.filename)
+    parsed = await run_blocking(parse_document_ex, file_path, doc.filename)
     text = (parsed.text or "").strip()
     if not text:
         raise HTTPException(status_code=400, detail="No text extracted from document")
@@ -453,12 +458,13 @@ async def analyze_document(
     try:
         from pathlib import Path
         from services.document_parser import parse_document
+        from services.ml_executor import run_blocking
 
-        doc_text = parse_document(Path(doc.file_path), doc.filename)
+        doc_text = await run_blocking(parse_document, Path(doc.file_path), doc.filename)
     except Exception:
         logger.warning("Could not parse document %s for analysis; analysing without its text", doc.id, exc_info=True)
 
-    ticket = gpu_gate.acquire()
+    ticket = await asyncio.to_thread(gpu_gate.acquire)
     try:
         rag_result = await answer_question(
             db,
@@ -474,7 +480,7 @@ async def analyze_document(
         logger.exception("Analyze failed")
         raise HTTPException(status_code=503, detail="Analysis service temporarily unavailable.") from exc
     finally:
-        gpu_gate.release(ticket)
+        await asyncio.to_thread(gpu_gate.release, ticket)
 
     from services.clause_risk import score_document_risk
     from services.playbook import run_playbook_checks
@@ -527,7 +533,7 @@ async def compare_document(
         f"Compare the uploaded document ({doc.filename}) against the GDPR and BGB baseline. "
         "Identify material deviations or non-compliance risks."
     )
-    ticket = gpu_gate.acquire()
+    ticket = await asyncio.to_thread(gpu_gate.acquire)
     try:
         result = await answer_compare(
             db,
@@ -541,7 +547,7 @@ async def compare_document(
         logger.exception("Compare failed")
         raise HTTPException(status_code=503, detail="Compare service temporarily unavailable.") from exc
     finally:
-        gpu_gate.release(ticket)
+        await asyncio.to_thread(gpu_gate.release, ticket)
 
     await log_audit(
         db,

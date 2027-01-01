@@ -25,7 +25,7 @@ went wrong. The known defects are listed below.
 ```
 question → injection guard → GPU queue (position told at once) → cache, exact or a reworded question citing the
          same provisions → find a named document → vector search, plus keyword search for citations
-         → rerank where it helps → follow a cited provision's references → LLM (Ollama, streamed)
+         → rerank where it helps → follow a cited provision's references → LLM (Ollama by default, or vLLM; streamed)
          → relevance and citation checks → audit log
 ```
 
@@ -124,6 +124,40 @@ labels a reused answer with the question it came from; `SEMANTIC_CACHE_ENABLED=f
 
 Only one model fits the GPU at a time, so running evaluations while serving users slows both.
 [Stage timings and decisions](eval/reports/llm_latency_2026-11/), [memory layout](docs/DECISIONS.md).
+
+### Heavy work off the event loop
+
+Embedding, reranking and PDF parsing called from request code run on a thread pool sized by `ML_EXECUTOR_WORKERS`
+(default 4), so `/health` and other requests keep being answered while they run. A test with a slow stubbed embedder
+checks that `/health` answers within 100 ms during an embedding. Each model still runs one call at a time, because the
+models are not guaranteed thread-safe. A request cancelled while its call is queued never runs it; a call already
+running finishes on its thread. The Celery worker is unchanged: it runs its own jobs, not request code.
+
+### Serving with vLLM (optional, not measured)
+
+`LLM_PROVIDER=vllm` sends generation to an OpenAI-compatible server, vLLM, which answers many questions in one batch.
+Ollama stays the default. The auxiliary model (HyDE, graph extraction) still runs on Ollama, so Ollama must stay installed.
+
+- Start the server with `docker compose --profile vllm up -d vllm`. Then set `LLM_PROVIDER=vllm` in `.env`. The default
+  `VLLM_BASE_URL` is `http://vllm:8000/v1`, which is the compose service; the server publishes no host port.
+- It needs an NVIDIA GPU and the container toolkit. On a 6 GB card, `VLLM_MODEL` must be a 4-bit checkpoint; a 16-bit 8B
+  model does not fit. Streaming works through the same endpoint as Ollama.
+- The queue is separate from Ollama's: `VLLM_QUEUE_LIMIT` (default 32) and `VLLM_MAX_CONCURRENCY` (default 16, the
+  server's `--max-num-seqs`). These defaults are not measured. The same queue, 429 and Retry-After rules apply.
+- A host counts as local when it is `localhost`, a compose service name with no dots, or a private IP address. Any other
+  host counts as cloud: the API refuses to start, and the client refuses to call it, unless `CLOUD_LLM_OPT_IN=true`.
+
+**No throughput numbers yet.** No NVIDIA GPU was available when this was written, so the vLLM server has not been run
+here and nothing has been measured with it. The tests use a small mock server: they check streaming, errors, timeouts and
+the opt-in rule, not speed. To measure it on your GPU, with the stack running and `LLM_PROVIDER=vllm`:
+
+```bash
+python eval/load/loadtest.py --levels 1,4,8,12 --per-level 24 --label vllm-rtx4050 --retry-busy --note "vLLM, VLLM_MODEL=<your checkpoint>"
+python eval/load/loadtest.py --summarise eval/reports/capacity_2026-11/vllm-rtx4050.json
+```
+
+The results go to `eval/reports/capacity_2026-11/vllm-rtx4050.json` and `.md`. Compare the 12-user row with the Ollama
+run in `eval/reports/capacity_2026-11/baseline.json`, under the same load.
 
 ### Choosing the model
 
@@ -225,7 +259,7 @@ Needs Docker, and optionally an NVIDIA GPU. [Ollama](https://ollama.com) runs on
 ```bash
 git clone https://github.com/hamdan-ishfaq/juris-slm.git
 cd juris-slm
-cp .env.example .env          # set AUTH_SECRET_KEY (32+ characters)
+cp .env.example .env          # set AUTH_SECRET_KEY (32+ characters) and APP_DB_PASSWORD
 python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-ci.txt   # host tools; or: uv venv -p 3.12 .venv
 
 ollama pull qwen3:8b
@@ -262,11 +296,53 @@ LLAMA_ARG_CACHE_RAM=0 OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 ollama se
 | 6380 | Redis |
 | 11434 | Ollama, on the host |
 
+### Database roles
+
+PostgreSQL keeps organisations apart with row-level security. That only works because the app doesn't log in as the
+owner of the tables:
+
+| Role | Used by | Rights |
+|---|---|---|
+| `juris` (owner) | the `migrate` service, the law ingest, benchmarks | everything; the policies don't apply to it |
+| `juris_app` | API, workers, beat, MCP server | only what the code does; no superuser, no `BYPASSRLS` |
+
+- Every table with organisation data has a policy on `app.org_id`, which the app sets for each transaction. With no
+  value set, no organisation's rows are returned. The shared law is readable by all and writable only by the owner.
+- Login, signup and jobs have to find an organisation before they can set it. They call `SECURITY DEFINER` functions
+  that return an organisation id and nothing else. There is no bypass setting.
+- The API refuses to start if `DATABASE_URL` logs in as a role that skips the policies. `RLS_ENABLED=false` turns
+  off only this check, for local development with the owner role.
+- What this protects against: a query that forgets or gets wrong its organisation filter. It doesn't protect against
+  someone who can run any SQL as `juris_app`, who could set `app.org_id` to another organisation.
+- Keyword search is slower under the policies, because PostgreSQL can't use the full-text index ahead of them. On
+  50,000 synthetic chunks, an organisation holding half of them went from 3 ms to 43 ms. Vector search kept the same
+  recall and about the same latency.
+
+#### Upgrading an existing install
+
+An existing database volume has no `juris_app` role. Migration 024 creates it, and the `migrate` service sets its
+password from `APP_DB_PASSWORD` each time it runs, so changing the value and running it again rotates the password.
+
+```bash
+docker compose exec -T db pg_dump -U juris -Fc juris_db > before_024.dump   # back up first
+echo "APP_DB_PASSWORD=$(openssl rand -hex 24)" >> .env                      # letters and digits only: it goes into a URL
+docker compose stop api worker worker-reviews beat
+docker compose build api worker
+docker compose run --rm migrate
+docker compose up -d
+```
+
+Add `-f docker-compose.offline.yml` or the other override files you use to each command. Rows from before
+organisations existed are moved to the default organisation. Without Compose, run `alembic upgrade head` with the
+owner's `DATABASE_URL` and `APP_DB_PASSWORD` set, then point the app's `DATABASE_URL` at `juris_app`. The API image no
+longer runs migrations when it starts.
+
 ### Offline
 
 The default is offline. `LLM_PROVIDER` is `ollama`, so questions and documents stay on your machine.
 
-- **Cloud LLM is opt-in.** `LLM_PROVIDER=openrouter` only starts if `CLOUD_LLM_OPT_IN=true` is also set. Otherwise
+- **Cloud LLM is opt-in.** `LLM_PROVIDER=openrouter` only starts if `CLOUD_LLM_OPT_IN=true` is also set. So does a
+  `vllm` server whose host is not local or on the private network (see "Serving with vLLM"). Otherwise
   the API refuses to start. With the opt-in, the API logs a `CLOUD LLM ENABLED` warning at startup. The worker
   does not print that warning yet.
 - **Fonts ship with the app.** IBM Plex Sans (400, 500, 600, 700) and IBM Plex Serif (500, 600) come from the

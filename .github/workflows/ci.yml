@@ -43,7 +43,8 @@ jobs:
             tests/test_access_control.py tests/test_security.py \
             tests/test_rbac_eval.py tests/test_golden_datasets.py \
             tests/test_eval_offline.py tests/test_dev_master.py \
-            tests/test_config_security.py tests/test_offline_default.py -v --tb=short
+            tests/test_config_security.py tests/test_offline_default.py \
+            tests/test_async_offload.py tests/test_vllm_client.py -v --tb=short
 
       - name: Crash recovery (PostgreSQL, Redis, killed worker)
         env:
@@ -51,10 +52,26 @@ jobs:
           INGEST_TEST_DATABASE_URL: postgresql+asyncpg://juris:juris_password@localhost:5433/ingest_test
           INGEST_TEST_REDIS_URL: redis://localhost:6380/6
         run: |
+          export APP_DB_PASSWORD="$(grep '^APP_DB_PASSWORD=' .env | cut -d= -f2)"
           docker compose exec -T db createdb -U juris ingest_test
           cd backend
           PYTHONPATH=src alembic upgrade head
+          # Run the code under test as the app's role, as in production; the tests seed as the owner.
+          export INGEST_TEST_OWNER_DATABASE_URL="$INGEST_TEST_DATABASE_URL"
+          app_password="$(grep '^APP_DB_PASSWORD=' ../.env | cut -d= -f2)"
+          export INGEST_TEST_DATABASE_URL="postgresql+asyncpg://juris_app:${app_password}@localhost:5433/ingest_test"
+          export DATABASE_URL="$INGEST_TEST_DATABASE_URL"
           PYTHONPATH=src:tests python -m pytest tests/test_ingest_recovery.py -v --tb=short
+
+      - name: Two organisations, row-level security (app role)
+        env:
+          INGEST_TEST_REDIS_URL: redis://localhost:6380/7
+        run: |
+          app_password="$(grep '^APP_DB_PASSWORD=' .env | cut -d= -f2)"
+          export INGEST_TEST_OWNER_DATABASE_URL=postgresql+asyncpg://juris:juris_password@localhost:5433/ingest_test
+          export INGEST_TEST_DATABASE_URL="postgresql+asyncpg://juris_app:${app_password}@localhost:5433/ingest_test"
+          export DATABASE_URL="$INGEST_TEST_DATABASE_URL" REDIS_URL="$INGEST_TEST_REDIS_URL"
+          cd backend && PYTHONPATH=src:tests python -m pytest tests/test_rls_isolation.py -v --tb=short
 
       - name: Functional E2E (CI_SKIP_LLM)
         env:

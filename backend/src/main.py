@@ -22,6 +22,7 @@ from rate_limit import limiter
 from routers import admin, audit, auth, chat, contracts, corpus, corpus_admin, export, matters, metrics, public_config, threads, workflows
 from services.config_security import is_admin_role, validate_settings, warn_if_cloud_llm
 from services.llm_client import llm_profile, model_tiers_status
+from services.rls import role_bypasses_rls
 
 logger = logging.getLogger(__name__)
 
@@ -81,8 +82,14 @@ async def startup_event():
     try:
         async with engine.begin() as conn:
             await conn.execute(text("SELECT 1"))
+            bypasses = settings.rls_enabled and await role_bypasses_rls(conn)
     except Exception as e:
         raise RuntimeError(f"Database connection failed on startup: {e}") from e
+    if bypasses:
+        raise RuntimeError(
+            "DATABASE_URL logs in as a role that skips row-level security (superuser, BYPASSRLS or table owner). "
+            "Use the juris_app role (see README, Database roles), or set RLS_ENABLED=false for local development."
+        )
 
     from services.dev_master import ensure_dev_master_user
 
@@ -90,15 +97,16 @@ async def startup_event():
 
     async def _warm_models() -> None:
         from services.embeddings import embed_texts
+        from services.ml_executor import run_blocking
         from services.reranker import rerank
 
         # Run each model once: loading isn't enough, as the first inference on the CPU took about 7 s.
         try:
-            await asyncio.to_thread(embed_texts, ["warm-up"])
+            await run_blocking(embed_texts, ["warm-up"])
         except Exception as exc:
             logger.warning("Embedding preload failed: %s", exc)
         try:
-            await asyncio.to_thread(rerank, "warm-up", [{"content": "warm-up"}], 1)
+            await run_blocking(rerank, "warm-up", [{"content": "warm-up"}], 1)
         except Exception as exc:
             logger.warning("Reranker preload failed: %s", exc)
         if settings.llm_provider == "ollama":

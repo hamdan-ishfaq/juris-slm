@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import uuid
@@ -72,7 +73,7 @@ async def chat(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    ticket = gpu_gate.acquire()
+    ticket = await asyncio.to_thread(gpu_gate.acquire)
     try:
         thread_id = await _resolve_thread(db, user, body)
         await append_message(db, thread_id=thread_id, role="user", content=body.message, org_id=user.org_id)
@@ -118,7 +119,7 @@ async def chat(
             detail="Chat service temporarily unavailable.",
         ) from exc
     finally:
-        gpu_gate.release(ticket)
+        await asyncio.to_thread(gpu_gate.release, ticket)
 
 
 @router.post("/async", response_model=ChatJobResponse)
@@ -131,7 +132,8 @@ async def chat_async(
     from services.workflow_jobs import create_job
     from worker import chat_task
 
-    job_id = create_job(
+    job_id = await asyncio.to_thread(
+        create_job,
         "chat",
         meta={
             "user_id": str(user.id),
@@ -153,7 +155,7 @@ async def chat_job_status(
 ):
     from services.workflow_jobs import get_job
 
-    job = get_job(job_id)
+    job = await asyncio.to_thread(get_job, job_id)
     if not job or job.get("type") != "chat":
         raise HTTPException(status_code=404, detail="Job not found")
     meta = job.get("meta") or {}
@@ -182,7 +184,7 @@ async def chat_stream(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    ticket, ahead = gpu_gate.admit()  # raises GpuBusy (429) before the stream starts
+    ticket, ahead = await asyncio.to_thread(gpu_gate.admit)  # raises GpuBusy (429) before the stream starts
 
     async def event_gen():
         thread_id = None
@@ -235,6 +237,6 @@ async def chat_stream(
             logger.exception("Chat stream failed")
             yield f"data: {json.dumps({'type': 'error', 'message': str(exc)[:200]})}\n\n"
         finally:
-            gpu_gate.release(ticket)
+            await asyncio.to_thread(gpu_gate.release, ticket)
 
     return StreamingResponse(event_gen(), media_type="text/event-stream")
