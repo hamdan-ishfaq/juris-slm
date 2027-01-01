@@ -1,27 +1,41 @@
-export default function HelpView() {
+import { PageHeader } from '../ui'
+
+const MODES = [
+  ['Ask about the law', 'Research', 'No', 'GDPR, BGB, BDSG, EU AI Act'],
+  ['Ask about one contract', 'Matters, then Analyze clauses', 'Yes, and wait until it is processed', 'That document only'],
+  ['Compare with the law', 'Matters, then Compare with the law', 'Same', 'The document and the law texts'],
+]
+const ROLES = [
+  ['Member', 'Internal', 'Internal', 'No'],
+  ['Matter lead', 'Also restricted', 'Also restricted', 'No'],
+  ['Administrator', 'Also privileged', 'Also privileged', 'Yes'],
+  ['Owner', 'All', 'All', 'Yes, and manages users'],
+]
+
+function Table({ head, rows }) {
   return (
-    <div className="help-layout animate-fade">
-      <header className="view-header">
-        <div>
-          <h2>User guide</h2>
-          <p className="muted">How Research vs Matters work, RBAC, and example questions.</p>
-        </div>
-      </header>
+    <table className="table">
+      <thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>
+        {rows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} data-label={i ? head[i] : undefined}>{i ? c : <strong>{c}</strong>}</td>)}</tr>)}
+      </tbody>
+    </table>
+  )
+}
 
-      <div className="card">
-        <h3>Two modes</h3>
-        <table className="audit-table">
-          <thead><tr><th>Mode</th><th>Where</th><th>Upload?</th><th>Corpus searched</th></tr></thead>
-          <tbody>
-            <tr><td>Law research</td><td>Research tab</td><td>No — run <code>make ingest-law</code></td><td>GDPR, BGB, BDSG, EU AI Act</td></tr>
-            <tr><td>Contract Q&A</td><td>Matters → Analyze</td><td>Yes — wait for <strong>processed</strong></td><td>That document only</td></tr>
-            <tr><td>Regulatory compare</td><td>Matters → Compare</td><td>Same</td><td>Document + law baseline</td></tr>
-          </tbody>
-        </table>
+export default function HelpView({ onRestartTour }) {
+  return (
+    <>
+      <PageHeader title="User guide" lead="Where to ask what, who can see what, and questions to try.">
+        <button type="button" className="btn btn-primary" onClick={onRestartTour}>Restart the guided path</button>
+      </PageHeader>
+      <div className="card list-card">
+        <h2>Two modes</h2>
+        <p className="muted">Research answers from the law. Matters answers from your contracts.</p>
+        <Table head={['What you want', 'Where', 'Upload needed', 'What is searched']} rows={MODES} />
       </div>
-
-      <div className="card">
-        <h3>Example research questions</h3>
+      <div className="card list-card">
+        <h2>Questions to try</h2>
         <ul>
           <li>What is lawful processing under GDPR Article 6?</li>
           <li>What are processor obligations under Article 28?</li>
@@ -29,44 +43,23 @@ export default function HelpView() {
           <li>What is a purchase contract under BGB Section 433?</li>
           <li>When is consent valid under Article 7?</li>
         </ul>
-        <p className="muted">Refusals: query too short (&quot;law&quot;), unknown articles, prompt injection attempts.</p>
+        <p className="muted">The app declines questions that are too short (“law”), name an article that does not exist, or try to change its instructions. It catches only plain attempts.</p>
       </div>
-
-      <div className="card">
-        <h3>RBAC — org roles</h3>
-        <table className="audit-table">
-          <thead><tr><th>Role</th><th>Read docs</th><th>Upload</th><th>Admin / audit</th></tr></thead>
-          <tbody>
-            <tr><td>member</td><td>internal</td><td>internal</td><td>No</td></tr>
-            <tr><td>matter_lead</td><td>+ restricted</td><td>+ restricted</td><td>No</td></tr>
-            <tr><td>org_admin</td><td>+ privileged</td><td>+ privileged</td><td>Yes</td></tr>
-            <tr><td>owner</td><td>all</td><td>all</td><td>Yes + user mgmt</td></tr>
-          </tbody>
-        </table>
+      <div className="card list-card">
+        <h2>Who can see what</h2>
+        <Table head={['Role', 'Can read', 'Can upload', 'Audit and admin']} rows={ROLES} />
+        <p className="muted">You belong to one organisation. Its matters, documents, conversations and audit trail are not visible to another.</p>
       </div>
-
-      <div className="card">
-        <h3>Organization boundary</h3>
-        <p>
-          Each user belongs to one organization. Matters, documents, chat threads, and audit logs
-          are scoped to that organization — users in Org A cannot access Org B data (404, not 403).
-        </p>
-        <p className="muted">
-          Org admins can view organization settings under Administration. Cross-org matter invites
-          are rejected at the API layer.
-        </p>
-      </div>
-
-      <div className="card">
-        <h3>Matter workflow</h3>
+      <div className="card list-card">
+        <h2>Working on a matter</h2>
         <ol>
-          <li>Create or select a matter</li>
-          <li>Upload PDF, DOCX, TXT, or zip — choose confidentiality tier</li>
-          <li>Poll until status is <strong>processed</strong></li>
-          <li>Run Analyze or Compare</li>
-          <li>Export audit pack (PDF / markdown)</li>
+          <li>Create or choose a matter.</li>
+          <li>Upload PDF, DOCX, TXT or a zip, and choose who may read it.</li>
+          <li>Wait until the status is Processed.</li>
+          <li>Analyze clauses, or compare with the law.</li>
+          <li>Export the report.</li>
         </ol>
       </div>
-    </div>
+    </>
   )
 }

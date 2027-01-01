@@ -1,0 +1,56 @@
+{
+  "title": "Mutual non-disclosure agreement",
+  "filename": "sample-mutual-nda.txt",
+  "text": "MUTUAL NON-DISCLOSURE AGREEMENT (invented sample)\n\n1. Purpose\nNorthwind Optics GmbH and Harbour Lane Studio Ltd want to discuss a possible joint product. Each of them may give the other information that is not public.\n\n2. Confidential information\nConfidential information means any business, technical or financial information that one party gives to the other and marks as confidential, or that a reasonable person would understand to be confidential.\n\n3. Duty of confidentiality\nThe duty is mutual. Each party shall use the other party's confidential information only for the purpose in Section 1 and shall protect it with at least reasonable care.\n\nThe duty of confidentiality continues for three years after this agreement ends.\n\n4. Disclosure required by law\nA party may disclose confidential information where required by law or by a court order. It shall tell the other party in writing before the disclosure, unless the law forbids this.\n\n5. Term and termination\nThis agreement starts on the date of the last signature and runs for two years.\n\nEither party may end this agreement by giving thirty days' written notice to the other party.\n\n6. Return of material\nWhen this agreement ends, each party shall return or destroy the other party's confidential information within fourteen days of a written request.\n\n7. Governing law\nThis agreement is governed by the law of Germany. The courts of Hamburg have jurisdiction over any dispute arising from it.\n",
+  "questions": [
+    {
+      "question": "How long does the duty of confidentiality last?",
+      "answer": "It continues for three years after the agreement ends [1].",
+      "sources": [
+        {
+          "section": "3. Duty of confidentiality",
+          "quote": "The duty of confidentiality continues for three years after this agreement ends."
+        }
+      ]
+    },
+    {
+      "question": "May a party hand information to a court?",
+      "answer": "Yes, where the law or a court order requires it. The other party has to be told in writing beforehand, unless the law forbids that [1].",
+      "sources": [
+        {
+          "section": "4. Disclosure required by law",
+          "quote": "A party may disclose confidential information where required by law or by a court order. It shall tell the other party in writing before the disclosure, unless the law forbids this."
+        }
+      ]
+    },
+    {
+      "question": "How much notice is needed to end the agreement?",
+      "answer": "Thirty days, in writing. Either party can give it [1].",
+      "sources": [
+        {
+          "section": "5. Term and termination",
+          "quote": "Either party may end this agreement by giving thirty days' written notice to the other party."
+        }
+      ]
+    },
+    {
+      "question": "Is there a cap on liability?",
+      "answer": null,
+      "absent": [
+        "liabilit",
+        "indemnif"
+      ]
+    },
+    {
+      "question": "May either side hire the other's staff?",
+      "answer": null,
+      "absent": [
+        "staff",
+        "employee",
+        "solicit",
+        "hire"
+      ]
+    }
+  ],
+  "refusal": "Insufficient relevant context was found to answer this question reliably. Try rephrasing, enabling law corpus search, or uploading additional documents."
+}

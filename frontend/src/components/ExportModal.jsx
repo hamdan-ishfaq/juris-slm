@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Modal } from '../ui'
 
 const EMPTY = {
   preparedFor: '',
@@ -14,7 +15,7 @@ export default function ExportModal({
   onClose,
   onConfirm,
   defaults = {},
-  title = 'Export PDF — matter details',
+  title = 'Export PDF: matter details',
 }) {
   const [form, setForm] = useState({ ...EMPTY, ...defaults })
 
@@ -46,39 +47,39 @@ export default function ExportModal({
   }
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true">
-      <form className="modal card contract-editor" style={{ maxWidth: 480 }} onSubmit={submit}>
-        <h3>{title}</h3>
-        <p className="muted">All fields are required for counsel-ready PDF exports.</p>
-        <label>
+    <Modal label={title} onClose={onClose} narrow>
+      <form className="stack" onSubmit={submit}>
+        <h2>{title}</h2>
+        <p className="muted">All fields are needed. They are printed on the PDF.</p>
+        <label className="field">
           Prepared for (client)
           <input value={form.preparedFor} onChange={set('preparedFor')} placeholder="e.g. Acme GmbH" required />
         </label>
-        <label>
+        <label className="field">
           Matter / case name
           <input value={form.matterName} onChange={set('matterName')} placeholder="e.g. Acme — DPA review" required />
         </label>
-        <label>
+        <label className="field">
           Matter reference
           <input value={form.matterReference} onChange={set('matterReference')} placeholder="e.g. MAT-2026-0142" required />
         </label>
-        <label>
+        <label className="field">
           Document reviewed
           <input value={form.documentName} onChange={set('documentName')} placeholder="e.g. Mutual NDA v3.pdf" required />
         </label>
-        <label>
+        <label className="field">
           Author
           <input value={form.authorName} onChange={set('authorName')} placeholder="e.g. Jane Counsel" required />
         </label>
-        <label>
+        <label className="field">
           Firm / organization
           <input value={form.firmName} onChange={set('firmName')} placeholder="e.g. JurisGuard Legal" required />
         </label>
-        <div className="row spread" style={{ marginTop: '1rem' }}>
+        <div className="row spread">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button type="submit" className="btn btn-primary">Generate PDF</button>
         </div>
       </form>
-    </div>
+    </Modal>
   )
 }

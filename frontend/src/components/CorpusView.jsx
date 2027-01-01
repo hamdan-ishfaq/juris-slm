@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
-import { formatDate } from '../lib/utils.jsx'
+import { EmptyState, ErrorState, PageHeader, Skeleton } from '../ui'
+import { STATUS_WORDS } from './MattersView'
 
-export default function CorpusView({ stats, loading, isAdmin }) {
+export default function CorpusView({ stats, loading, isAdmin, onRetry }) {
   const [sources, setSources] = useState([])
   const [uploading, setUploading] = useState(false)
+  const [done, setDone] = useState('')
   const [title, setTitle] = useState('')
   const [jurisdiction, setJurisdiction] = useState('eu')
   const fileRef = useRef(null)
@@ -23,105 +25,97 @@ export default function CorpusView({ stats, loading, isAdmin }) {
   const onUpload = async (file) => {
     if (!file || !title.trim()) return
     setUploading(true)
+    setDone('')
     try {
       const fd = new FormData()
       fd.append('file', file)
       fd.append('title', title.trim())
       fd.append('jurisdiction', jurisdiction)
       await api('/api/v1/admin/corpus/upload', { method: 'POST', body: fd })
+      setDone(`“${title.trim()}” uploaded. It is read in the background.`)
       setTitle('')
       loadSources()
+    } catch {
+      /* toast shown by the api handler */
     } finally {
       setUploading(false)
     }
   }
 
   const reingest = async (id) => {
-    await api(`/api/v1/admin/corpus/sources/${id}/ingest`, { method: 'POST' })
-    loadSources()
+    setDone('')
+    try {
+      await api(`/api/v1/admin/corpus/sources/${id}/ingest`, { method: 'POST' })
+      setDone('Reading it again.')
+      loadSources()
+    } catch {
+      /* toast shown by the api handler */
+    }
   }
 
-  if (loading) {
-    return <div className="card animate-fade"><span className="spinner" /> Loading corpus stats…</div>
-  }
-  if (!stats) {
-    return <div className="card alert alert-warn">Corpus stats unavailable.</div>
+  const header = <PageHeader title="Corpus" lead="The texts the app can search, counted in passages." />
+  if (loading) return <>{header}<Skeleton label="Loading the law texts" /></>
+  if (!stats || (!('total_chunks' in stats) && !stats.by_source)) {
+    return <>{header}<ErrorState message="The figures for the law texts are not available." onRetry={onRetry} /></>
   }
 
   const bySource = stats.by_source || stats.sources || {}
 
   return (
-    <div className="corpus-layout animate-fade">
-      <header className="view-header">
-        <div>
-          <h2>Law corpus</h2>
-          <p className="muted">Indexed regulatory text — GDPR, BGB, BDSG, EU AI Act, and admin uploads.</p>
-        </div>
-      </header>
+    <>
+      {header}
+      <dl className="facts">
+        <div><dt>Searchable passages</dt><dd>{stats.total_chunks ?? 'Unknown'}</dd></div>
+        {Object.entries(bySource).map(([name, count]) => <div key={name}><dt>{name === 'contract' ? 'From uploaded contracts' : name}</dt><dd>{count} passages</dd></div>)}
+      </dl>
 
-      <div className="corpus-stats row">
-        <div className="stat-card card highlight">
-          <span className="stat-num">{stats.total_chunks ?? '—'}</span>
-          <span>Total chunks</span>
-        </div>
-      </div>
+      {!Object.keys(bySource).length && (
+        <EmptyState title="No law texts are loaded">
+          <p className="muted">Research has no law to search yet. Upload a text below, or ask whoever installed the app to load the standard laws.</p>
+        </EmptyState>
+      )}
 
       {isAdmin && (
         <div className="card">
-          <h4>Upload law corpus</h4>
-          <p className="muted">Add jurisdiction-specific regulations (TXT, PDF, or MD). Ingest runs in the background.</p>
-          <div className="row" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
-            <input type="text" placeholder="Title (e.g. UK GDPR excerpt)" value={title} onChange={(e) => setTitle(e.target.value)} style={{ flex: 2, minWidth: 200 }} />
-            <select value={jurisdiction} onChange={(e) => setJurisdiction(e.target.value)}>
+          <h3>Upload law corpus</h3>
+          <p className="muted">Add a regulation as TXT, PDF or Markdown. Give it a title first.</p>
+          <div className="row">
+            <input type="text" aria-label="Title" placeholder="Title, for example UK GDPR excerpt" value={title} onChange={(e) => setTitle(e.target.value)} style={{ flex: '2 1 14rem' }} />
+            <select aria-label="Jurisdiction" value={jurisdiction} onChange={(e) => setJurisdiction(e.target.value)}>
               <option value="eu">EU</option>
               <option value="de">Germany</option>
               <option value="uk">UK</option>
               <option value="general">General</option>
             </select>
-            <button type="button" className="btn btn-secondary" onClick={() => fileRef.current?.click()} disabled={uploading || !title.trim()}>
+            <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()} disabled={uploading || !title.trim()}>
               {uploading ? 'Uploading…' : 'Choose file'}
             </button>
           </div>
+          {done && <p className="alert" role="status">{done}</p>}
           <input ref={fileRef} type="file" accept=".txt,.pdf,.md" hidden onChange={(e) => e.target.files[0] && onUpload(e.target.files[0])} />
         </div>
       )}
 
       {isAdmin && sources.length > 0 && (
-        <div className="card">
-          <h4>Admin corpus sources</h4>
-          <table className="audit-table">
-            <thead><tr><th>Title</th><th>Slug</th><th>Jurisdiction</th><th>Status</th><th>Chunks</th><th /></tr></thead>
+        <div className="card list-card">
+          <h3>Uploaded texts</h3>
+          <table className="table">
+            <thead><tr><th>Title</th><th>Short name</th><th>Jurisdiction</th><th>Status</th><th className="num">Passages</th><th>Action</th></tr></thead>
             <tbody>
               {sources.map((s) => (
                 <tr key={s.id}>
                   <td>{s.title}</td>
-                  <td><code>{s.slug}</code></td>
-                  <td>{s.jurisdiction}</td>
-                  <td><span className={`status-badge status-${s.status}`}>{s.status}</span></td>
-                  <td>{s.chunk_count}</td>
-                  <td>
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => reingest(s.id)}>Re-ingest</button>
-                  </td>
+                  <td data-label="Short name"><code>{s.slug}</code></td>
+                  <td data-label="Jurisdiction">{s.jurisdiction}</td>
+                  <td data-label="Status"><span className={`status-badge status-${s.status}`}>{STATUS_WORDS[s.status] || s.status}</span></td>
+                  <td className="num" data-label="Passages">{s.chunk_count}</td>
+                  <td><button type="button" className="btn btn-ghost btn-sm" onClick={() => reingest(s.id)}>Read again</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-
-      <div className="card">
-        <h4>Sources</h4>
-        <div className="source-bars">
-          {Object.entries(bySource).map(([name, count]) => (
-            <div key={name} className="source-bar-row">
-              <span>{name}</span>
-              <div className="bar-track"><div className="bar-fill" style={{ width: `${Math.min(100, (count / (stats.total_chunks || 1)) * 100 * 3)}%` }} /></div>
-              <strong>{count}</strong>
-            </div>
-          ))}
-          {!Object.keys(bySource).length && <p className="muted">Run <code>make ingest-law</code> or upload corpus above.</p>}
-        </div>
-      </div>
-    </div>
+    </>
   )
 }

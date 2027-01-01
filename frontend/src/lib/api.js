@@ -98,16 +98,16 @@ export async function api(path, opts = {}, _retried = false) {
       const refreshed = await tryRefreshSession()
       if (refreshed) return api(path, opts, true)
       onUnauthorized?.()
-      throw new Error('Session expired — please sign in again.')
+      throw new Error('Your session ended. Sign in again.')
     }
     if (r.status === 401) {
       onUnauthorized?.()
-      throw new Error('Session expired — please sign in again.')
+      throw new Error('Your session ended. Sign in again.')
     }
     if (!r.ok) {
       const text = await r.text()
       const msg = parseError(text, r.status)
-      onError?.(msg)
+      if (!opts.quiet) onError?.(msg)
       throw new Error(msg)
     }
     if (r.status === 204) return null

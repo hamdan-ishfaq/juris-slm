@@ -1,60 +1,46 @@
-import { highlightSnippet, confidenceLevel } from '../lib/utils.jsx'
+import { useEffect, useRef } from 'react'
+import { highlightSnippet, matchLevel } from '../lib/utils.jsx'
 
-export default function SourcePanel({ sources, query, activeIdx, onSelect }) {
+/* Beside the answer on desktop. On a phone it is a sheet that one tap opens. */
+export default function SourcePanel({ sources, query, activeIdx, onSelect, open, onClose }) {
+  const active = useRef(null)
+  useEffect(() => {
+    if (activeIdx != null) active.current?.scrollIntoView({ block: 'nearest' })
+  }, [activeIdx, open])
+
   if (!sources?.length) {
     return (
-      <aside className="source-panel empty">
-        <header>
-          <h3>Sources</h3>
-          <p className="muted">Citations appear here after each answer — click to inspect the retrieved chunk.</p>
-        </header>
-        <div className="source-empty-art">
-          <div className="citation-stack">
-            <div className="cite-card ghost" style={{ animationDelay: '0ms' }} />
-            <div className="cite-card ghost" style={{ animationDelay: '120ms' }} />
-            <div className="cite-card ghost" style={{ animationDelay: '240ms' }} />
-          </div>
-        </div>
+      <aside className="source-panel card reading none" aria-label="Sources">
+        <h3>Sources</h3>
+        <p className="muted">After an answer, the passages it was written from are listed here. Open one to read it in full.</p>
       </aside>
     )
   }
 
   return (
-    <aside className="source-panel">
+    <aside className={`source-panel card reading ${open ? 'open' : ''}`} aria-label="Sources">
       <header>
-        <h3>Sources</h3>
-        <span className="count-badge">{sources.length}</span>
+        <h3>Sources ({sources.length})</h3>
+        <button type="button" className="btn btn-ghost btn-sm sources-close" onClick={onClose}>Close</button>
       </header>
       <div className="source-list">
         {sources.map((s, i) => {
-          const conf = confidenceLevel(s.rerank_score)
           const isActive = activeIdx === i
+          const match = matchLevel(s.rerank_score)
           return (
             <button
               type="button"
               key={i}
-              className={`source-card animate-slide-in ${isActive ? 'active' : ''}`}
-              style={{ animationDelay: `${i * 60}ms` }}
-              onClick={() => onSelect(i)}
+              ref={isActive ? active : null}
+              className={`source-card ${isActive ? 'active' : ''}`}
+              aria-expanded={isActive}
+              data-tour={i === 0 ? 'source' : undefined}
+              onClick={() => onSelect(isActive ? null : i)}
             >
-              <div className="source-head">
-                <span className="source-idx">[{i + 1}]</span>
-                <strong>{s.label || s.source || 'Source'}</strong>
-              </div>
-              <div className="source-meta">
-                <span className={`conf-pill ${conf.cls}`}>{conf.label}</span>
-                {conf.pct != null && (
-                  <div className="conf-bar" title={`Rerank: ${s.rerank_score ?? 'n/a'}`}>
-                    <div className="conf-fill" style={{ width: `${conf.pct}%` }} />
-                  </div>
-                )}
-              </div>
-              {s.graph_path && (
-                <p className="source-path" title="Added because the cited provision links to it">
-                  Linked: {s.graph_path}
-                </p>
-              )}
-              <p className="source-snippet">{highlightSnippet(s.content || '', query)}</p>
+              <strong>[{i + 1}] {s.label || s.source || 'Source'}</strong>
+              {match && <span className="source-note">{match} to your question</span>}
+              {s.graph_path && <span className="source-note">Added because the cited provision links to it: {s.graph_path}</span>}
+              <span className="source-snippet">{highlightSnippet(s.content || '', query)}</span>
             </button>
           )
         })}

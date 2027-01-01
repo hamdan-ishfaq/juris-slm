@@ -181,3 +181,58 @@ def test_cancelled_request_releases_its_gpu_slot(monkeypatch):
 
     asyncio.run(scenario())
     assert released == ["ticket-1"]
+
+
+@pytest.mark.parametrize("leaves", ["while a part is sent", "between parts", "before the first part"])
+def test_slot_is_free_when_the_reader_leaves_a_streamed_answer(monkeypatch, leaves):
+    from routers.chat import SlotStreamingResponse
+
+    released = []
+    monkeypatch.setattr(gpu_gate, "release", released.append)
+
+    async def parts():
+        yield "data: 1\n\n"
+        await asyncio.sleep(10)
+
+    async def scenario():
+        generator = parts()  # held here, so cleaning it up can't be what frees the slot
+        response = SlotStreamingResponse(generator, ticket="ticket-1")
+        first_part = asyncio.Event()
+
+        async def send(message):
+            if message["type"] == "http.response.start" and leaves == "before the first part":
+                raise OSError("reader left")
+            if message["type"] == "http.response.body":
+                first_part.set()
+                if leaves == "while a part is sent":
+                    await asyncio.sleep(10)
+
+        async def receive():
+            await first_part.wait()
+            return {"type": "http.disconnect"}
+
+        try:
+            await asyncio.wait_for(response({"type": "http", "asgi": {"spec_version": "2.0"}}, receive, send), 3)
+        except Exception as exc:
+            assert leaves == "before the first part", exc
+        for _ in range(100):
+            if released:
+                break
+            await asyncio.sleep(0.01)
+        assert released == ["ticket-1"]
+        await generator.aclose()
+
+    asyncio.run(scenario())
+
+
+def test_unmeasured_figures_do_not_break_the_quality_report(monkeypatch, tmp_path):
+    import json
+
+    from routers import admin
+
+    (tmp_path / "ragas_native_latest.json").write_text('{"faithfulness": NaN, "recall": 0.5}', encoding="utf-8")
+    monkeypatch.setattr(admin, "REPORTS", tmp_path)
+    status = asyncio.run(admin.eval_status(user=None))
+    assert json.loads(json.dumps(status["reports"], allow_nan=False)) == {
+        "ragas_native": {"faithfulness": None, "recall": 0.5}
+    }

@@ -20,6 +20,23 @@ went wrong. The known defects are listed below.
   over MCP, behind a hashed bearer token, every call audited ([report](eval/reports/mcp_2026-11/README.md)).
 - **Local**: embeddings, reranking and generation run on your own hardware; a packet capture shows no connection leaves it.
 
+## The interface
+
+Before sign-in there is a start page with an invented contract: pick a question, read the stored answer, and jump to the
+passage it came from, or pick one the contract doesn't answer and see the app's refusal message. Nothing there calls a
+model, and the page says so. After the first sign-in a guided path walks through the real screens (matter, sample
+contract, question, source, audit trail); it can be skipped, and restarted from Help. The app shows where the model runs,
+read from the server's settings.
+
+![Start page with the sample contract and a highlighted source](docs/images/start-page.png)
+
+![A question about a contract, with the answer beside its sources](docs/images/analysis.png)
+
+![The guided path on a phone](docs/images/guided-path-phone.png)
+
+The two screenshots from inside the app were taken with the models replaced by small stand-ins, so their answer text and
+source ranking are not model output.
+
 ## How a question is answered
 
 ```
@@ -345,8 +362,8 @@ The default is offline. `LLM_PROVIDER` is `ollama`, so questions and documents s
   `vllm` server whose host is not local or on the private network (see "Serving with vLLM"). Otherwise
   the API refuses to start. With the opt-in, the API logs a `CLOUD LLM ENABLED` warning at startup. The worker
   does not print that warning yet.
-- **Fonts ship with the app.** IBM Plex Sans (400, 500, 600, 700) and IBM Plex Serif (500, 600) come from the
-  `@fontsource` packages. The UI loads nothing from Google or any other font host.
+- **Fonts ship with the app.** Inter and Geist Mono come from the `@fontsource` packages. The UI loads nothing from
+  Google or any other font host, and a browser test checks that the start page requests nothing from another host.
 - **No model downloads at runtime.** Models load from `data/models`. Compose sets `HF_HUB_OFFLINE=1` and
   `TRANSFORMERS_OFFLINE=1` for the API, worker and MCP server.
 - **No telemetry or analytics.** Traces are exported only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and in

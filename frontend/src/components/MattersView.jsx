@@ -1,45 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { MATTER_PROMPTS, CONFIDENTIALITY_LEVELS, canUploadLevel } from '../constants/prompts'
-import { formatDate, riskColor } from '../lib/utils.jsx'
+import { formatDate } from '../lib/utils.jsx'
+import { EmptyState, ErrorState, PageHeader, Skeleton } from '../ui'
+import AnalysisResult from './AnalysisResult'
+
+export const STATUS_WORDS = { pending: 'Waiting', processing: 'Reading', processed: 'Processed', ready: 'Processed', failed: 'Failed' }
+const SEVERITY = { missing: ['Missing', 'failed'], aligned: ['Matches', 'processed'] }
 
 export default function MattersView({
-  matters,
-  matterId,
-  setMatterId,
-  documents,
-  docId,
-  setDocId,
-  onCreateMatter,
-  onDeleteMatter,
-  onUpload,
-  onBulkUpload,
-  onBulkFiles,
-  analyzeQ,
-  setAnalyzeQ,
-  analyzeResult,
-  compareResult,
-  analyzeBusy,
-  compareBusy,
-  onAnalyze,
-  onCompare,
-  onExportAnalyze,
-  onExportCompare,
-  onOpenEditor,
-  gapBusy,
-  gapStep,
-  gapReport,
-  onGapAnalysis,
-  userRole,
-  docStatuses,
-  pollDocStatus,
-  uploadConfidentiality,
-  setUploadConfidentiality,
-  bulkProgress,
+  matters, mattersState, onReload, matterId, setMatterId, documents, docsState, docId, setDocId,
+  onCreateMatter, onDeleteMatter, onUpload, onBulkUpload, onBulkFiles, onAddSample,
+  analyzeQ, setAnalyzeQ, analyzeResult, compareResult, analyzeBusy, compareBusy, onAnalyze, onCompare,
+  onExportAnalyze, onExportCompare, onOpenEditor, gapBusy, gapStep, gapReport, onGapAnalysis,
+  userRole, docStatuses, pollDocStatus, uploadConfidentiality, setUploadConfidentiality, bulkProgress, onOpenSource,
 }) {
   const fileRef = useRef(null)
   const multiRef = useRef(null)
   const zipRef = useRef(null)
   const [dragOver, setDragOver] = useState(false)
+  const [pending, setPending] = useState('')
   const docStatusesRef = useRef(docStatuses)
   docStatusesRef.current = docStatuses
 
@@ -60,9 +39,18 @@ export default function MattersView({
     return () => clearInterval(id)
   }, [documents, pollDocStatus])
 
-  const structured = analyzeResult?.structured
-  const risk = analyzeResult?.risk
-  const playbook = analyzeResult?.playbook
+  // A change is shown as in progress and can't be started twice; errors are reported by the API layer.
+  const run = async (what, action) => {
+    setPending(what)
+    try {
+      await action()
+    } catch {
+      /* toast shown by the api handler */
+    } finally {
+      setPending('')
+    }
+  }
+
   const uploadLevels = CONFIDENTIALITY_LEVELS.filter((c) => canUploadLevel(userRole || 'member', c.value))
 
   // One reading of a document's state for the badge, the dropdown, the banner and the analysis panel: a final state on
@@ -82,56 +70,59 @@ export default function MattersView({
     const st = docState(doc)
     const ocr = typeof raw === 'object' && raw?.ocr_used
     return (
-      <span className="status-cell">
-        <span className={`status-badge status-${st}`}>{st}</span>
-        {ocr && <span className="trust-pill" style={{ marginLeft: '0.35rem' }}>OCR</span>}
+      <span>
+        <span className={`status-badge status-${st}`}>{STATUS_WORDS[st] || st}</span>
+        {ocr && <span className="muted"> Read from a scan</span>}
       </span>
     )
   }
 
   return (
-    <div className="matters-layout animate-fade">
-      <header className="view-header">
-        <div>
-          <h2>Matter workspace</h2>
-          <p className="muted">Upload contracts, run clause analysis, and compare against GDPR/BGB baseline.</p>
-        </div>
-        <div className="row">
-          <button type="button" className="btn btn-primary" onClick={onCreateMatter}>+ New matter</button>
-          {matterId && (
-            <button type="button" className="btn btn-ghost" onClick={() => onDeleteMatter?.(matterId)}>Delete matter</button>
-          )}
-        </div>
-      </header>
+    <>
+      <PageHeader title="Matter workspace" lead="One matter per case. Add its contracts, then ask about them.">
+        {matterId && (
+          <button type="button" className="btn btn-ghost btn-danger" disabled={Boolean(pending)} onClick={() => run('delete', () => onDeleteMatter?.(matterId))}>Delete matter</button>
+        )}
+        <button type="button" className="btn btn-secondary" data-tour="new-matter" disabled={Boolean(pending)} onClick={() => run('create', onCreateMatter)}>
+          {pending === 'create' ? 'Creating…' : 'New matter'}
+        </button>
+      </PageHeader>
+
+      {mattersState === 'loading' && <Skeleton label="Loading matters" />}
+      {mattersState === 'error' && <ErrorState message="The list of matters could not be read." onRetry={onReload} />}
 
       <div className="matters-toolbar card">
-        <label className="field-inline">
+        <label className="field">
           <span>Matter</span>
-          <select value={matterId} onChange={(e) => setMatterId(e.target.value)}>
+          <select data-tour="matter" value={matterId} onChange={(e) => setMatterId(e.target.value)}>
             <option value="">Select matter…</option>
-            {matters.map((m) => (
-              <option key={m.id} value={m.id}>{m.name}</option>
-            ))}
+            {matters.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
         </label>
-        <label className="field-inline">
+        <label className="field">
           <span>Document</span>
           <select value={docId} onChange={(e) => setDocId(e.target.value)} disabled={!matterId}>
             <option value="">Select document…</option>
             {documents.map((d) => (
-              <option key={d.id} value={d.id}>{d.filename || d.id.slice(0, 8)} ({docState(d)})</option>
+              <option key={d.id} value={d.id}>{d.filename || d.id.slice(0, 8)} ({STATUS_WORDS[docState(d)] || docState(d)})</option>
             ))}
           </select>
         </label>
         {matterId && (
-          <label className="field-inline">
-            <span>Confidentiality</span>
+          <label className="field">
+            <span>Who may read new uploads</span>
             <select value={uploadConfidentiality} onChange={(e) => setUploadConfidentiality(e.target.value)}>
               {uploadLevels.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
           </label>
         )}
       </div>
+
+      {!matterId && mattersState === 'ready' && (
+        <EmptyState title={matters.length ? 'Choose a matter' : 'No matters yet'}>
+          <p className="muted">{matters.length ? 'Pick one in the list above, or start a new one.' : 'Start one with “New matter” above. Then add a contract to it.'}</p>
+        </EmptyState>
+      )}
 
       {matterId && (
         <div
@@ -142,128 +133,125 @@ export default function MattersView({
             e.preventDefault()
             setDragOver(false)
             const f = e.dataTransfer.files[0]
-            if (f) onUpload(f)
+            if (f) run('upload', () => onUpload(f))
           }}
         >
-          <p><strong>Drop files here</strong> or upload individually / as zip bulk ingest</p>
-          {bulkProgress && <p className="muted">{bulkProgress}</p>}
+          <p><strong>Drop files here</strong>, or choose one file, several files or a zip.</p>
+          {bulkProgress && <p className="muted" role="status">{bulkProgress}</p>}
           <div className="row">
-            <button type="button" className="btn btn-secondary" onClick={() => fileRef.current?.click()}>Upload document</button>
-            <button type="button" className="btn btn-secondary" onClick={() => multiRef.current?.click()}>Upload folder</button>
-            <button type="button" className="btn btn-secondary" onClick={() => zipRef.current?.click()}>Bulk zip</button>
+            <button type="button" className="btn btn-secondary" disabled={Boolean(pending)} onClick={() => fileRef.current?.click()}>
+              {pending === 'upload' ? 'Uploading…' : 'Upload document'}
+            </button>
+            <button type="button" className="btn btn-secondary" disabled={Boolean(pending)} onClick={() => multiRef.current?.click()}>Upload several</button>
+            <button type="button" className="btn btn-secondary" disabled={Boolean(pending)} onClick={() => zipRef.current?.click()}>Upload zip</button>
+            <button type="button" className="btn btn-ghost" data-tour="sample" data-testid="sample-contract" disabled={Boolean(pending)} onClick={() => run('sample', onAddSample)}>
+              {pending === 'sample' ? 'Adding…' : 'Add the sample contract'}
+            </button>
           </div>
-          <input ref={fileRef} type="file" hidden onChange={(e) => e.target.files[0] && onUpload(e.target.files[0])} />
-          <input ref={multiRef} type="file" multiple hidden onChange={(e) => e.target.files?.length && onBulkFiles?.(e.target.files)} />
-          <input ref={zipRef} type="file" accept=".zip" hidden onChange={(e) => e.target.files[0] && onBulkUpload(e.target.files[0])} />
+          <input ref={fileRef} type="file" hidden onChange={(e) => { const f = e.target.files[0]; if (f) run('upload', () => onUpload(f)) }} />
+          <input ref={multiRef} type="file" multiple hidden onChange={(e) => { const f = e.target.files; if (f?.length) run('upload', () => onBulkFiles(f)) }} />
+          <input ref={zipRef} type="file" accept=".zip" hidden onChange={(e) => { const f = e.target.files[0]; if (f) run('upload', () => onBulkUpload(f)) }} />
         </div>
+      )}
+
+      {matterId && docsState === 'loading' && <Skeleton label="Loading documents" />}
+      {matterId && docsState === 'error' && <ErrorState message="The documents of this matter could not be read." onRetry={onReload} />}
+      {matterId && docsState === 'ready' && !documents.length && (
+        <EmptyState title="No documents in this matter">
+          <p className="muted">Add a contract above, or try the invented sample contract.</p>
+        </EmptyState>
       )}
 
       {documents.length > 0 && (
-        <div className="doc-table card">
-          <table>
+        <div className="doc-table card list-card">
+          <table className="table">
             <thead>
-              <tr><th>File</th><th>Status</th><th>Confidentiality</th><th>Uploaded</th></tr>
+              <tr><th>File</th><th>Status</th><th>Who may read it</th><th>Uploaded</th></tr>
             </thead>
             <tbody>
               {documents.map((d) => (
-                <tr key={d.id} className={d.id === docId ? 'selected' : ''} onClick={() => setDocId(d.id)}>
-                  <td>{d.filename}</td>
-                  <td>{statusBadge(d)}</td>
-                  <td>{d.confidentiality || 'internal'}</td>
-                  <td>{formatDate(d.uploaded_at)}</td>
+                <tr key={d.id} className={`clickable ${d.id === docId ? 'selected' : ''}`} onClick={() => setDocId(d.id)}>
+                  <td><button type="button" className="link-cell" aria-pressed={d.id === docId}>{d.filename}</button></td>
+                  <td data-label="Status">{statusBadge(d)}</td>
+                  <td data-label="Who may read it">{CONFIDENTIALITY_LEVELS.find((c) => c.value === (d.confidentiality || 'internal'))?.label || d.confidentiality}</td>
+                  <td data-label="Uploaded">{formatDate(d.uploaded_at)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {docId && selectedDoc && !selectedProcessed && (
+        <p className="alert alert-warn" role="status">
+          {docState(selectedDoc) === 'failed'
+            ? 'This document could not be read. Upload it again, or try a text or DOCX copy.'
+            : <>The app is still reading this document. Questions open when its status is <strong>Processed</strong>.</>}
+        </p>
       )}
 
       {docId && selectedProcessed && (
-        <div className="analyze-section card">
-          <h3>Document analysis</h3>
-          <div className="prompt-row">
+        <div className="analyze-section card reading">
+          <h3>Ask about this document</h3>
+          <div className="choices" style={{ marginBottom: '0.75rem' }}>
             {MATTER_PROMPTS.map((p) => (
-              <button key={p.label} type="button" className="prompt-chip sm" onClick={() => setAnalyzeQ(p.text)}>{p.label}</button>
+              <button key={p.label} type="button" className="choice" aria-pressed={analyzeQ === p.text} onClick={() => setAnalyzeQ(p.text)}>{p.label}</button>
             ))}
           </div>
-          <textarea value={analyzeQ} onChange={(e) => setAnalyzeQ(e.target.value)} rows={2} />
+          <textarea aria-label="Your question about this document" value={analyzeQ} onChange={(e) => setAnalyzeQ(e.target.value)} rows={2} />
           <div className="row">
-            <button type="button" className="btn btn-primary" disabled={analyzeBusy} onClick={onAnalyze}>Analyze clauses</button>
-            <button type="button" className="btn btn-secondary" disabled={compareBusy} onClick={onCompare}>Compare vs law baseline</button>
-            <button type="button" className="btn btn-secondary" disabled={gapBusy} onClick={onGapAnalysis}>Run gap analysis</button>
-            <button type="button" className="btn btn-secondary" onClick={onOpenEditor}>Open contract editor</button>
+            <button type="button" className="btn btn-primary" data-tour="analyze" disabled={analyzeBusy || !analyzeQ.trim()} onClick={() => run('analyze', onAnalyze)}>
+              {analyzeBusy ? 'Reading the clauses…' : 'Analyze clauses'}
+            </button>
+            <button type="button" className="btn btn-secondary" disabled={compareBusy} onClick={() => run('compare', onCompare)}>{compareBusy ? 'Comparing…' : 'Compare with the law'}</button>
+            <button type="button" className="btn btn-secondary" disabled={gapBusy} onClick={onGapAnalysis}>{gapBusy ? 'Looking for gaps…' : 'Run gap analysis'}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => run('editor', onOpenEditor)}>Open contract editor</button>
           </div>
-          {gapBusy && gapStep && <p className="muted">Workflow: {gapStep}</p>}
+          {gapBusy && gapStep && <p className="muted" role="status">Gap analysis step: {String(gapStep).replace(/[_:]/g, ' ')}</p>}
         </div>
       )}
 
+      {analyzeResult && analyzeResult.document_id === docId && (
+        <AnalysisResult result={analyzeResult} onExport={() => run('export', onExportAnalyze)} onOpenSource={onOpenSource} />
+      )}
+
       {gapReport && (
-        <div className="card">
-          <h3>Regulatory gap report</h3>
+        <div className="card list-card">
+          <h3>Gap report</h3>
           <p className="muted">{gapReport.summary}</p>
-          <table className="audit-table">
-            <thead><tr><th>Severity</th><th>Law ref</th><th>Gap</th><th>Recommendation</th></tr></thead>
+          <p className="muted">A clause reported missing may still be there. Check the contract before relying on it.</p>
+          <table className="table">
+            <thead><tr><th>Finding</th><th>Law</th><th>Gap</th><th>Suggestion</th></tr></thead>
             <tbody>
-              {(gapReport.gaps || []).map((g, i) => (
-                <tr key={i}>
-                  <td><span className={`status-badge status-${g.severity === 'aligned' ? 'processed' : g.severity === 'missing' ? 'failed' : 'processing'}`}>{g.severity}</span></td>
-                  <td>{g.law_reference}</td>
-                  <td>{g.gap_description}</td>
-                  <td>{g.recommendation}</td>
-                </tr>
-              ))}
+              {(gapReport.gaps || []).map((g, i) => {
+                const [word, cls] = SEVERITY[g.severity] || [g.severity, 'processing']
+                return (
+                  <tr key={i}>
+                    <td data-label="Finding"><span className={`status-badge status-${cls}`}>{word}</span></td>
+                    <td data-label="Law">{g.law_reference}</td>
+                    <td data-label="Gap">{g.gap_description}</td>
+                    <td data-label="Suggestion">{g.recommendation}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
       )}
 
-      {docId && !selectedProcessed && (
-        <div className="card alert alert-warn">Document still processing — analyze/compare unlock when status is <strong>processed</strong>.</div>
-      )}
-
-      {analyzeResult && (
-        <div className="results-grid">
-          {risk && (
-            <div className="card risk-card">
-              <h4>Clause risk</h4>
-              <div className={`risk-score ${riskColor(risk.risk_level || 'medium')}`}>
-                {(risk.risk_level || '—').toUpperCase()}
-              </div>
-              {risk.high_signals?.length > 0 && <p>High: {risk.high_signals.join(', ')}</p>}
-              {risk.medium_signals?.length > 0 && <p>Medium: {risk.medium_signals.join(', ')}</p>}
-            </div>
-          )}
-          {playbook?.length > 0 && (
-            <div className="card">
-              <h4>Playbook checks</h4>
-              <ul className="check-list">
-                {playbook.map((item, i) => (
-                  <li key={i} className={item.passed ? 'pass' : 'fail'}>
-                    {item.passed ? '✓' : '✗'} {item.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="card span-2">
-            <div className="row spread">
-              <h4>Structured analysis</h4>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={onExportAnalyze}>Export report</button>
-            </div>
-            <pre className="code-block">{JSON.stringify(structured || analyzeResult, null, 2)}</pre>
-          </div>
-        </div>
-      )}
-
-      {compareResult && (
-        <div className="card compare-result animate-fade-up">
+      {compareResult && compareResult.document_id === docId && (
+        <div className="card reading compare-result">
           <div className="row spread">
-            <h4>Baseline comparison</h4>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onExportCompare}>Export report</button>
+            <h3>Compared with the law</h3>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => run('export', onExportCompare)}>Export report</button>
           </div>
-          <div className="compare-body">{compareResult.comparison_result || compareResult.answer || JSON.stringify(compareResult)}</div>
+          <div className="prose">{renderCompare(compareResult)}</div>
         </div>
       )}
-    </div>
+    </>
   )
+}
+
+function renderCompare(result) {
+  return result.comparison_result || result.answer || 'The comparison came back empty.'
 }
