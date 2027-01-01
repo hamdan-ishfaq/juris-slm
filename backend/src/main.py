@@ -20,7 +20,7 @@ from middleware.request_log import RequestLogMiddleware
 from middleware.security_headers import SecurityHeadersMiddleware
 from rate_limit import limiter
 from routers import admin, audit, auth, chat, contracts, corpus, corpus_admin, export, matters, metrics, public_config, threads, workflows
-from services.config_security import is_admin_role, validate_settings
+from services.config_security import is_admin_role, validate_settings, warn_if_cloud_llm
 from services.llm_client import llm_profile, model_tiers_status
 
 logger = logging.getLogger(__name__)
@@ -76,6 +76,7 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup_event():
     validate_settings()
+    warn_if_cloud_llm()
 
     try:
         async with engine.begin() as conn:

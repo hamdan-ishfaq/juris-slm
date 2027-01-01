@@ -261,6 +261,42 @@ LLAMA_ARG_CACHE_RAM=0 OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 ollama se
 | 6380 | Redis |
 | 11434 | Ollama, on the host |
 
+### Offline
+
+The default is offline. `LLM_PROVIDER` is `ollama`, so questions and documents stay on your machine.
+
+- **Cloud LLM is opt-in.** `LLM_PROVIDER=openrouter` only starts if `CLOUD_LLM_OPT_IN=true` is also set. Otherwise
+  the API refuses to start. With the opt-in, the API logs a `CLOUD LLM ENABLED` warning at startup. The worker
+  does not print that warning yet.
+- **Fonts ship with the app.** IBM Plex Sans (400, 500, 600, 700) and IBM Plex Serif (500, 600) come from the
+  `@fontsource` packages. The UI loads nothing from Google or any other font host.
+- **No model downloads at runtime.** Models load from `data/models`. Compose sets `HF_HUB_OFFLINE=1` and
+  `TRANSFORMERS_OFFLINE=1` for the API, worker and MCP server.
+- **No telemetry or analytics.** Traces are exported only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and in
+  production that must be a local host. There is no Langfuse or similar service.
+
+To block outgoing network access at the container level, use the offline override. Every service except the
+reverse proxy goes on an internal Docker network with no route to the internet. Ollama stays reachable by the API.
+
+```bash
+# Pull the models first, while online: ollama_data must already hold them.
+docker compose -f docker-compose.yml -f docker-compose.offline.yml --profile ollama up -d --build
+# The only entry point is http://localhost:8080
+```
+
+`scripts/verify_offline.py` checks this. It runs the static checks with no Docker needed, and the container checks
+when a daemon is running. From inside the API and worker containers, it tries to reach several public addresses and
+resolve public names, and each attempt must fail. It also checks that Ollama answers, and that a question gets an
+answer when `JURIS_PROOF_EMAIL` and `JURIS_PROOF_PASSWORD` are set.
+
+What is **not** blocked:
+- Host commands you run yourself, such as `make models` and `make download-law`.
+- Image builds, which download Python and system packages when they run.
+- The base `docker-compose.yml`, which has no network restrictions. Use the override for an offline deployment.
+
+The container-level egress test has not been run yet. It was written on a machine without a Docker daemon. Run
+`python3 scripts/verify_offline.py` in CI or on a machine with Docker before relying on it.
+
 ## Tests and benchmarks
 
 ```bash

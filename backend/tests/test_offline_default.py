@@ -1,0 +1,89 @@
+"""Offline is the default: local Ollama, a cloud provider only with an explicit opt-in, and a logged warning when it is on."""
+from __future__ import annotations
+
+import logging
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+from config import Settings
+from services.config_security import validate_settings, warn_if_cloud_llm
+
+REPO = Path(__file__).resolve().parents[2]
+FRONTEND = REPO / "frontend"
+
+
+def _load_yaml(path: Path) -> dict:
+    """Parse a compose file. Its !reset tag means 'replace the base list', so it is dropped: the value is a plain list."""
+    text = re.sub(r"!(reset|override)\b", "", path.read_text(encoding="utf-8"))
+    return yaml.safe_load(text)
+
+
+def test_default_llm_provider_is_ollama(monkeypatch):
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    assert Settings().llm_provider == "ollama"
+
+
+def test_cloud_provider_without_opt_in_is_refused(monkeypatch):
+    monkeypatch.delenv("CLOUD_LLM_OPT_IN", raising=False)
+    cfg = Settings(LLM_PROVIDER="openrouter", OPENROUTER_API_KEY="sk-test")
+    with pytest.raises(RuntimeError, match="CLOUD_LLM_OPT_IN"):
+        validate_settings(cfg)
+
+
+def test_cloud_provider_with_opt_in_passes_validation(monkeypatch):
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    cfg = Settings(LLM_PROVIDER="openrouter", OPENROUTER_API_KEY="sk-test", CLOUD_LLM_OPT_IN="true")
+    validate_settings(cfg)
+
+
+def test_cloud_opt_in_logs_a_clear_warning(caplog):
+    cfg = Settings(LLM_PROVIDER="openrouter", OPENROUTER_API_KEY="sk-test", CLOUD_LLM_OPT_IN="true")
+    with caplog.at_level(logging.WARNING, logger="jurisguard.config"):
+        warn_if_cloud_llm(cfg)
+    messages = [r.getMessage() for r in caplog.records if r.name == "jurisguard.config"]
+    assert any("CLOUD LLM ENABLED" in m and "openrouter" in m for m in messages)
+
+
+def test_offline_setup_logs_no_cloud_warning(caplog):
+    cfg = Settings(LLM_PROVIDER="ollama")
+    with caplog.at_level(logging.WARNING, logger="jurisguard.config"):
+        warn_if_cloud_llm(cfg)
+    assert not [r for r in caplog.records if "CLOUD LLM" in r.getMessage()]
+
+
+def test_base_compose_defaults_to_ollama():
+    compose = _load_yaml(REPO / "docker-compose.yml")
+    assert compose["services"]["api"]["environment"]["LLM_PROVIDER"] == "${LLM_PROVIDER:-ollama}"
+    assert compose["services"]["worker"]["environment"]["LLM_PROVIDER"] == "${LLM_PROVIDER:-ollama}"
+    assert compose["services"]["api"]["environment"]["CLOUD_LLM_OPT_IN"] == "${CLOUD_LLM_OPT_IN:-false}"
+
+
+def test_offline_override_puts_services_on_an_internal_network_with_one_published_port():
+    override = _load_yaml(REPO / "docker-compose.offline.yml")
+    assert override["networks"]["internal"]["internal"] is True
+
+    services = override["services"]
+    for name in ("db", "cache", "api", "worker", "ollama", "mcp"):
+        assert services[name]["networks"] == ["internal"], name
+        assert not services[name].get("ports"), name
+
+    assert services["proxy"]["networks"] == ["edge", "internal"]
+    assert services["proxy"]["ports"]
+    assert services["api"]["environment"]["OLLAMA_BASE_URL"] == "http://ollama:11434"
+
+
+def test_offline_proxy_only_talks_to_the_api():
+    conf = (REPO / "deploy" / "offline" / "nginx.conf").read_text(encoding="utf-8")
+    assert "proxy_pass http://api:8000" in conf
+    assert "proxy_buffering off" in conf
+
+
+def test_frontend_loads_no_font_or_asset_from_another_host():
+    for rel in ("index.html", "src/styles.css"):
+        text = (FRONTEND / rel).read_text(encoding="utf-8")
+        assert "googleapis" not in text, rel
+        assert "gstatic" not in text, rel
+        assert "http://" not in text and "https://" not in text, rel

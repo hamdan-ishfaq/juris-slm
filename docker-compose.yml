@@ -61,7 +61,8 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
       OLLAMA_AUX_MODEL: ${OLLAMA_AUX_MODEL:-qwen2.5:3b}
       LLM_AUX_PROVIDER: ${LLM_AUX_PROVIDER:-ollama}
-      LLM_PROVIDER: ${LLM_PROVIDER:-openrouter}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      CLOUD_LLM_OPT_IN: ${CLOUD_LLM_OPT_IN:-false}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-microsoft/phi-4-mini-instruct}
       OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
@@ -112,7 +113,8 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
       OLLAMA_AUX_MODEL: ${OLLAMA_AUX_MODEL:-qwen2.5:3b}
       LLM_AUX_PROVIDER: ${LLM_AUX_PROVIDER:-ollama}
-      LLM_PROVIDER: ${LLM_PROVIDER:-openrouter}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      CLOUD_LLM_OPT_IN: ${CLOUD_LLM_OPT_IN:-false}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-microsoft/phi-4-mini-instruct}
       OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}

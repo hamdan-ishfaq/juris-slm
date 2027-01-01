@@ -1,0 +1,54 @@
+# Offline deployment. Use with the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.offline.yml --profile ollama up -d --build
+#
+# Every service joins the "internal" network, which has no route to the internet. Only the reverse proxy also joins
+# "edge" and publishes a port. Ollama runs on the internal network and the API reaches it as http://ollama:11434.
+# Models must already be in the ollama_data volume: pull them before this file is used (see README, "Offline").
+networks:
+  internal:
+    internal: true
+  edge: {}
+
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:8080"
+    networks: [edge, internal]
+    volumes:
+      - ./deploy/offline/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+
+  db:
+    ports: !reset []
+    networks: [internal]
+
+  cache:
+    ports: !reset []
+    networks: [internal]
+
+  ollama:
+    ports: !reset []
+    networks: [internal]
+
+  api:
+    ports: !reset []
+    networks: [internal]
+    extra_hosts: !reset []
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_PROVIDER: ollama
+      CLOUD_LLM_OPT_IN: "false"
+
+  worker:
+    networks: [internal]
+    extra_hosts: !reset []
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_PROVIDER: ollama
+      CLOUD_LLM_OPT_IN: "false"
+
+  mcp:
+    ports: !reset []
+    networks: [internal]
