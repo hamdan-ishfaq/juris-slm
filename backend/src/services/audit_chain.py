@@ -43,15 +43,15 @@ def compute_row_hash(prev_hash: str, payload: dict[str, Any]) -> str:
     return hashlib.sha256(f"{prev_hash}|{canonical}".encode()).hexdigest()
 
 
-async def last_row_hash(db: AsyncSession, org_id: uuid.UUID | None) -> str:
-    q = select(AuditEvent.row_hash).order_by(AuditEvent.timestamp.desc(), AuditEvent.id.desc()).limit(1)
+async def chain_tail(db: AsyncSession, org_id: uuid.UUID | None) -> tuple[str, datetime | None]:
+    """The newest event's hash and time; the genesis hash when there is none."""
+    q = select(AuditEvent.row_hash, AuditEvent.timestamp).order_by(AuditEvent.timestamp.desc(), AuditEvent.id.desc()).limit(1)
     if org_id is None:
         q = q.where(AuditEvent.org_id.is_(None))
     else:
         q = q.where(AuditEvent.org_id == org_id)
-    result = await db.execute(q)
-    tail = result.scalar_one_or_none()
-    return tail or GENESIS_HASH
+    row = (await db.execute(q)).first()
+    return (row[0] or GENESIS_HASH, row[1]) if row else (GENESIS_HASH, None)
 
 
 def hash_for_event(event: AuditEvent, prev_hash: str) -> str:
@@ -74,16 +74,22 @@ async def verify_chain(
     org_id: uuid.UUID | None,
     since: datetime | None = None,
     until: datetime | None = None,
+    checkpoint: str | None = None,
 ) -> dict[str, Any]:
-    """Verify hash chain integrity for an org (or global null-org chain)."""
+    """Verify hash chain integrity for an org (or global null-org chain).
+
+    The chain alone can't show that its newest events were deleted, or that someone with write access to the database
+    recomputed every hash. ``checkpoint`` is a ``chain_tail`` from an earlier check, kept outside this server: it must
+    still be in the chain."""
     q = select(AuditEvent).order_by(AuditEvent.timestamp.asc(), AuditEvent.id.asc())
     if org_id is None:
         q = q.where(AuditEvent.org_id.is_(None))
     else:
         q = q.where(AuditEvent.org_id == org_id)
     events = (await db.execute(q)).scalars().all()
+    known = checkpoint in (None, GENESIS_HASH) or any(ev.row_hash == checkpoint for ev in events)
 
-    if not events:
+    if not events and known:
         return {"valid": True, "events_checked": 0, "org_id": str(org_id) if org_id else None}
 
     prev = GENESIS_HASH
@@ -110,5 +116,9 @@ async def verify_chain(
         prev = ev.row_hash or prev
         if in_range:
             checked += 1
+
+    if not known:
+        return {"valid": False, "events_checked": checked, "reason": "checkpoint_missing",
+                "org_id": str(org_id) if org_id else None}
 
     return {"valid": True, "events_checked": checked, "chain_tail": prev, "org_id": str(org_id) if org_id else None}

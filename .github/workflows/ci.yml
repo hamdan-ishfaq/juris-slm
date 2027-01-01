@@ -74,6 +74,16 @@ jobs:
           export DATABASE_URL="$INGEST_TEST_DATABASE_URL" REDIS_URL="$INGEST_TEST_REDIS_URL"
           cd backend && PYTHONPATH=src:tests python -m pytest tests/test_rls_isolation.py -v --tb=short
 
+      - name: Document access and audit trail (real app, app role)
+        env:
+          INGEST_TEST_REDIS_URL: redis://localhost:6380/8
+        run: |
+          app_password="$(grep '^APP_DB_PASSWORD=' .env | cut -d= -f2)"
+          export INGEST_TEST_OWNER_DATABASE_URL=postgresql+asyncpg://juris:juris_password@localhost:5433/ingest_test
+          export INGEST_TEST_DATABASE_URL="postgresql+asyncpg://juris_app:${app_password}@localhost:5433/ingest_test"
+          export DATABASE_URL="$INGEST_TEST_DATABASE_URL" REDIS_URL="$INGEST_TEST_REDIS_URL"
+          cd backend && PYTHONPATH=src:tests python -m pytest tests/test_access_boundaries.py tests/test_audit_integrity.py -v --tb=short
+
       - name: Functional E2E (CI_SKIP_LLM)
         env:
           CI_SKIP_LLM: "1"
