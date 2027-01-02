@@ -1,0 +1,428 @@
+[
+ {
+  "contract": "LEGACYTECHNOLOGYHOLDINGS,INC_12_09_2005-EX-10.2-DISTRIBUTOR AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2290
+ },
+ {
+  "contract": "LEGACYTECHNOLOGYHOLDINGS,INC_12_09_2005-EX-10.2-DISTRIBUTOR AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2736
+ },
+ {
+  "contract": "LEGACYTECHNOLOGYHOLDINGS,INC_12_09_2005-EX-10.2-DISTRIBUTOR AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 2316
+ },
+ {
+  "contract": "LEGACYTECHNOLOGYHOLDINGS,INC_12_09_2005-EX-10.2-DISTRIBUTOR AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2437
+ },
+ {
+  "contract": "URSCORPNEW_03_17_2014-EX-99-COOPERATION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2269
+ },
+ {
+  "contract": "ADAMSGOLFINC_03_21_2005-EX-10.17-ENDORSEMENT AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 5865
+ },
+ {
+  "contract": "ADAMSGOLFINC_03_21_2005-EX-10.17-ENDORSEMENT AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 5528
+ },
+ {
+  "contract": "ADAMSGOLFINC_03_21_2005-EX-10.17-ENDORSEMENT AGREEMENT",
+  "clause": "exclusivity",
+  "found": true,
+  "chars": 5790
+ },
+ {
+  "contract": "ADAMSGOLFINC_03_21_2005-EX-10.17-ENDORSEMENT AGREEMENT",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 5790
+ },
+ {
+  "contract": "CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2379
+ },
+ {
+  "contract": "CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2886
+ },
+ {
+  "contract": "CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3133
+ },
+ {
+  "contract": "CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2593
+ },
+ {
+  "contract": "CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 2566
+ },
+ {
+  "contract": "CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 2878
+ },
+ {
+  "contract": "GIGGLESN_HUGS,INC_06_23_2016-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3387
+ },
+ {
+  "contract": "GIGGLESN_HUGS,INC_06_23_2016-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3367
+ },
+ {
+  "contract": "Quaker Chemical Corporation - NON COMPETITION AND NON SOLICITATION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3442
+ },
+ {
+  "contract": "Quaker Chemical Corporation - NON COMPETITION AND NON SOLICITATION AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3442
+ },
+ {
+  "contract": "Quaker Chemical Corporation - NON COMPETITION AND NON SOLICITATION AGREEMENT",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 3442
+ },
+ {
+  "contract": "MEETGROUP,INC_06_29_2017-EX-10.1-COOPERATION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3220
+ },
+ {
+  "contract": "MEETGROUP,INC_06_29_2017-EX-10.1-COOPERATION AGREEMENT",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 2907
+ },
+ {
+  "contract": "MEETGROUP,INC_06_29_2017-EX-10.1-COOPERATION AGREEMENT",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 2909
+ },
+ {
+  "contract": "ADMA BioManufacturing, LLC -  Amendment #3 to Manufacturing Agreement ",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2971
+ },
+ {
+  "contract": "FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 4707
+ },
+ {
+  "contract": "FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 4223
+ },
+ {
+  "contract": "FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 4955
+ },
+ {
+  "contract": "FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement",
+  "clause": "insurance",
+  "found": true,
+  "chars": 5912
+ },
+ {
+  "contract": "FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement",
+  "clause": "non_compete",
+  "found": false,
+  "chars": 5726
+ },
+ {
+  "contract": "PANDIONTHERAPEUTICSHOLDCOLLC_05_22_2020-EX-10.17-CONSULTING AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2539
+ },
+ {
+  "contract": "PANDIONTHERAPEUTICSHOLDCOLLC_05_22_2020-EX-10.17-CONSULTING AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3104
+ },
+ {
+  "contract": "PANDIONTHERAPEUTICSHOLDCOLLC_05_22_2020-EX-10.17-CONSULTING AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 2588
+ },
+ {
+  "contract": "SFGFINANCIALCORP_05_12_2009-EX-10.1-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2926
+ },
+ {
+  "contract": "SFGFINANCIALCORP_05_12_2009-EX-10.1-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2466
+ },
+ {
+  "contract": "SFGFINANCIALCORP_05_12_2009-EX-10.1-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2932
+ },
+ {
+  "contract": "SFGFINANCIALCORP_05_12_2009-EX-10.1-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2270
+ },
+ {
+  "contract": "SFGFINANCIALCORP_05_12_2009-EX-10.1-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 3449
+ },
+ {
+  "contract": "PharmagenInc_20120803_8-KA_EX-10.1_7693204_EX-10.1_Endorsement Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3035
+ },
+ {
+  "contract": "PharmagenInc_20120803_8-KA_EX-10.1_7693204_EX-10.1_Endorsement Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3147
+ },
+ {
+  "contract": "PharmagenInc_20120803_8-KA_EX-10.1_7693204_EX-10.1_Endorsement Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3146
+ },
+ {
+  "contract": "PharmagenInc_20120803_8-KA_EX-10.1_7693204_EX-10.1_Endorsement Agreement",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3421
+ },
+ {
+  "contract": "STWRESOURCESHOLDINGCORP_08_06_2014-EX-10.1-COOPERATION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3379
+ },
+ {
+  "contract": "STWRESOURCESHOLDINGCORP_08_06_2014-EX-10.1-COOPERATION AGREEMENT",
+  "clause": "audit_rights",
+  "found": false,
+  "chars": 3128
+ },
+ {
+  "contract": "STWRESOURCESHOLDINGCORP_08_06_2014-EX-10.1-COOPERATION AGREEMENT",
+  "clause": "insurance",
+  "found": false,
+  "chars": 3128
+ },
+ {
+  "contract": "MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2230
+ },
+ {
+  "contract": "MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2758
+ },
+ {
+  "contract": "MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2947
+ },
+ {
+  "contract": "MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 1951
+ },
+ {
+  "contract": "MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2917
+ },
+ {
+  "contract": "MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 2465
+ },
+ {
+  "contract": "MARTINMIDSTREAMPARTNERSLP_01_23_2004-EX-10.3-TRANSPORTATION SERVICES AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2690
+ },
+ {
+  "contract": "MARTINMIDSTREAMPARTNERSLP_01_23_2004-EX-10.3-TRANSPORTATION SERVICES AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2571
+ },
+ {
+  "contract": "MARTINMIDSTREAMPARTNERSLP_01_23_2004-EX-10.3-TRANSPORTATION SERVICES AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": false,
+  "chars": 3301
+ },
+ {
+  "contract": "MARTINMIDSTREAMPARTNERSLP_01_23_2004-EX-10.3-TRANSPORTATION SERVICES AGREEMENT",
+  "clause": "exclusivity",
+  "found": true,
+  "chars": 3270
+ },
+ {
+  "contract": "MARTINMIDSTREAMPARTNERSLP_01_23_2004-EX-10.3-TRANSPORTATION SERVICES AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2692
+ },
+ {
+  "contract": "MARTINMIDSTREAMPARTNERSLP_01_23_2004-EX-10.3-TRANSPORTATION SERVICES AGREEMENT",
+  "clause": "warranty_duration",
+  "found": false,
+  "chars": 2977
+ },
+ {
+  "contract": "WebmdHealthCorp_20050908_S-1A_EX-10.7_1027007_EX-10.7_Content License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2295
+ },
+ {
+  "contract": "WebmdHealthCorp_20050908_S-1A_EX-10.7_1027007_EX-10.7_Content License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2834
+ },
+ {
+  "contract": "WebmdHealthCorp_20050908_S-1A_EX-10.7_1027007_EX-10.7_Content License Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2374
+ },
+ {
+  "contract": "IntegrityMediaInc_20010329_10-K405_EX-10.17_2373875_EX-10.17_Co-Branding Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 5608
+ },
+ {
+  "contract": "IntegrityMediaInc_20010329_10-K405_EX-10.17_2373875_EX-10.17_Co-Branding Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2785
+ },
+ {
+  "contract": "IntegrityMediaInc_20010329_10-K405_EX-10.17_2373875_EX-10.17_Co-Branding Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2651
+ },
+ {
+  "contract": "IntegrityMediaInc_20010329_10-K405_EX-10.17_2373875_EX-10.17_Co-Branding Agreement",
+  "clause": "exclusivity",
+  "found": true,
+  "chars": 5853
+ },
+ {
+  "contract": "ATMOSENERGYCORP_11_22_2002-EX-10.17-TRANSPORTATION SERVICE AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2488
+ },
+ {
+  "contract": "BORROWMONEYCOM,INC_06_11_2020-EX-10.1-JOINT VENTURE AGREEMENT",
+  "clause": "governing_law",
+  "found": false,
+  "chars": 2949
+ },
+ {
+  "contract": "BORROWMONEYCOM,INC_06_11_2020-EX-10.1-JOINT VENTURE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 3021
+ },
+ {
+  "contract": "BORROWMONEYCOM,INC_06_11_2020-EX-10.1-JOINT VENTURE AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2948
+ },
+ {
+  "contract": "BORROWMONEYCOM,INC_06_11_2020-EX-10.1-JOINT VENTURE AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3054
+ },
+ {
+  "contract": "LohaCompanyltd_20191209_F-1_EX-10.16_11917878_EX-10.16_Supply Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3038
+ },
+ {
+  "contract": "LohaCompanyltd_20191209_F-1_EX-10.16_11917878_EX-10.16_Supply Agreement",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3417
+ },
+ {
+  "contract": "LohaCompanyltd_20191209_F-1_EX-10.16_11917878_EX-10.16_Supply Agreement",
+  "clause": "warranty_duration",
+  "found": true,
+  "chars": 3125
+ }
+]

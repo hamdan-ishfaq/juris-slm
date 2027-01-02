@@ -97,6 +97,8 @@ class Settings(BaseSettings):
     rag_min_rerank_score: float = Field(default=-2.0, validation_alias="RAG_MIN_RERANK_SCORE")
     adaptive_hyde_enabled: bool = Field(default=True, validation_alias="ADAPTIVE_HYDE_ENABLED")
     crag_retry_enabled: bool = Field(default=True, validation_alias="CRAG_RETRY_ENABLED")
+    # Search each question of a two-part message on its own (D-025).
+    split_questions_enabled: bool = Field(default=True, validation_alias="SPLIT_QUESTIONS_ENABLED")
     airgap_latency_profile: bool | None = Field(default=None, validation_alias="AIRGAP_LATENCY_PROFILE")
     embedding_device: str = Field(default="auto", validation_alias="EMBEDDING_DEVICE")
     # Threads for embedding, reranking and PDF parsing called from request code (services/ml_executor.py).

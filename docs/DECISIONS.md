@@ -804,3 +804,38 @@ Verification is tamper-evident only up to the last checkpoint someone kept. Read
 
 **Revisit if:** An install needs proof without a person keeping checkpoints, or must log every read.
 
+## D-025: Search each half of a two-part law question on its own
+**Date:** 2027-01-02 · **Status:** Accepted
+
+**Context:** Five chunks reach the model. A message asking two things was embedded and reranked as one, and on the
+held-out two-part questions it brought both answering provisions in 0 of 36 cases and refused 14. Three other ideas were
+measured at the same time: following "Section 12" references inside a contract, a different section heading in each
+chunk's embedding, and the retry with a reworded query that was already on by default.
+
+| Option | Good | Bad | Effort |
+|---|---|---|---|
+| Split by rule, search and rerank each part, take hits in turn | Both provisions 15 of 36 from 0; no model call; single questions unchanged | A half-answerable message gets through more often; an extra search and rerank | Small |
+| The existing sentence split, merged by rank (`multi_query`) | Already there | Both provisions 0 of 36 | None |
+| A planner model that decomposes the question | Handles any wording | A model call per question, the slowest stage | Medium |
+
+**Decision:** Split a message that ends in "?" after a question mark, or at "and" before a question word, into at most
+three parts of at least four words. Only law search does this: a chosen document and gap analysis are left whole, as
+splitting wasn't measured there. `SPLIT_QUESTIONS_ENABLED=false` turns it off.
+
+**Why:** It is the only change that moved the held-out numbers, paired +41.7 points (+25.0 to +58.3), and it costs no
+model call. Median time before generation went from 0.67 s to 0.87 s on this set, most of whose two-part messages split.
+
+**Why not the others:** The sentence split merges by rank, so one part can still fill all five places. A planner can't be
+measured here without the model, and the rule handled 24 of 24 tuning messages.
+
+**Consequences:** Half-answerable messages were refused outright in 18 of 24 cases and now in 5 of 24. The answerable
+half then reaches the model more often (12 of 24, from 4), and so does a question the corpus can't answer; what the model
+does with it is unmeasured. The questions are the developer's own, in the three joinings the rule looks for, so real
+wording will split less often. Other ideas, not adopted: following contract cross-references found one more clause in
+240 held-out cases; the nearest heading, or no heading, in place of the section line found 57 of 71 tuning clauses
+against 60. The retry stays as it was: over all 60 single questions it answered two more, both in the tuning split, and
+changed no refusal of an unanswerable one, which is too little to act on either way. Figures are in `eval/rag_ideas/`.
+
+**Revisit if:** Logs show real two-part questions the rule misses, or a model run shows half-answerable messages being
+answered from nothing.
+

@@ -1,0 +1,1442 @@
+[
+ {
+  "contract": "Columbia Laboratories, (Bermuda) Ltd. - AMEND NO. 2 TO MANUFACTURING AND SUPPLY AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2807
+ },
+ {
+  "contract": "Columbia Laboratories, (Bermuda) Ltd. - AMEND NO. 2 TO MANUFACTURING AND SUPPLY AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3289
+ },
+ {
+  "contract": "Columbia Laboratories, (Bermuda) Ltd. - AMEND NO. 2 TO MANUFACTURING AND SUPPLY AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2877
+ },
+ {
+  "contract": "Columbia Laboratories, (Bermuda) Ltd. - AMEND NO. 2 TO MANUFACTURING AND SUPPLY AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2356
+ },
+ {
+  "contract": "Columbia Laboratories, (Bermuda) Ltd. - AMEND NO. 2 TO MANUFACTURING AND SUPPLY AGREEMENT",
+  "clause": "change_of_control",
+  "found": false,
+  "chars": 3337
+ },
+ {
+  "contract": "OMINTO,INC_03_29_2004-EX-10-RESELLER AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 1952
+ },
+ {
+  "contract": "OMINTO,INC_03_29_2004-EX-10-RESELLER AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 5310
+ },
+ {
+  "contract": "OMINTO,INC_03_29_2004-EX-10-RESELLER AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": false,
+  "chars": 5569
+ },
+ {
+  "contract": "OMINTO,INC_03_29_2004-EX-10-RESELLER AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 3827
+ },
+ {
+  "contract": "OMINTO,INC_03_29_2004-EX-10-RESELLER AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 6308
+ },
+ {
+  "contract": "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3522
+ },
+ {
+  "contract": "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3307
+ },
+ {
+  "contract": "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3513
+ },
+ {
+  "contract": "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 4699
+ },
+ {
+  "contract": "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement",
+  "clause": "change_of_control",
+  "found": false,
+  "chars": 3307
+ },
+ {
+  "contract": "NATIONALPROCESSINGINC_07_18_1996-EX-10.4-SPONSORSHIP AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 4124
+ },
+ {
+  "contract": "NATIONALPROCESSINGINC_07_18_1996-EX-10.4-SPONSORSHIP AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 4570
+ },
+ {
+  "contract": "NATIONALPROCESSINGINC_07_18_1996-EX-10.4-SPONSORSHIP AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 2163
+ },
+ {
+  "contract": "MANAKOASERVICESCORP_11_21_2007-EX-7.5-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2056
+ },
+ {
+  "contract": "MANAKOASERVICESCORP_11_21_2007-EX-7.5-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 1710
+ },
+ {
+  "contract": "MANAKOASERVICESCORP_11_21_2007-EX-7.5-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "non_compete",
+  "found": false,
+  "chars": 1851
+ },
+ {
+  "contract": "NETGROCERINC_07_31_1998-EX-10.15-SPONSORSHIP AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 5498
+ },
+ {
+  "contract": "NETGROCERINC_07_31_1998-EX-10.15-SPONSORSHIP AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 5773
+ },
+ {
+  "contract": "NETGROCERINC_07_31_1998-EX-10.15-SPONSORSHIP AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 7533
+ },
+ {
+  "contract": "NETGROCERINC_07_31_1998-EX-10.15-SPONSORSHIP AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 5724
+ },
+ {
+  "contract": "NETGROCERINC_07_31_1998-EX-10.15-SPONSORSHIP AGREEMENT",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 7662
+ },
+ {
+  "contract": "BNCMORTGAGEINC_05_17_1999-EX-10.4-LICENSING AND WEB SITE HOSTING AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 1919
+ },
+ {
+  "contract": "BNCMORTGAGEINC_05_17_1999-EX-10.4-LICENSING AND WEB SITE HOSTING AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2334
+ },
+ {
+  "contract": "BNCMORTGAGEINC_05_17_1999-EX-10.4-LICENSING AND WEB SITE HOSTING AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3261
+ },
+ {
+  "contract": "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3533
+ },
+ {
+  "contract": "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2600
+ },
+ {
+  "contract": "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3563
+ },
+ {
+  "contract": "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2755
+ },
+ {
+  "contract": "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 2724
+ },
+ {
+  "contract": "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement",
+  "clause": "non_compete",
+  "found": false,
+  "chars": 3517
+ },
+ {
+  "contract": "SPORTHALEYINC_09_29_1997-EX-10.2-10-ENDORSEMENT AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 1859
+ },
+ {
+  "contract": "SPORTHALEYINC_09_29_1997-EX-10.2-10-ENDORSEMENT AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2805
+ },
+ {
+  "contract": "SPORTHALEYINC_09_29_1997-EX-10.2-10-ENDORSEMENT AGREEMENT",
+  "clause": "exclusivity",
+  "found": true,
+  "chars": 3277
+ },
+ {
+  "contract": "BLUEFLYINC_03_27_2002-EX-10.27-e-business Hosting Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 1554
+ },
+ {
+  "contract": "BLUEFLYINC_03_27_2002-EX-10.27-e-business Hosting Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2064
+ },
+ {
+  "contract": "BLUEFLYINC_03_27_2002-EX-10.27-e-business Hosting Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2273
+ },
+ {
+  "contract": "BLUEFLYINC_03_27_2002-EX-10.27-e-business Hosting Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 2157
+ },
+ {
+  "contract": "PenntexMidstreamPartnersLp_20150416_S-1A_EX-10.4_9042833_EX-10.4_Transportation Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2648
+ },
+ {
+  "contract": "PenntexMidstreamPartnersLp_20150416_S-1A_EX-10.4_9042833_EX-10.4_Transportation Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2963
+ },
+ {
+  "contract": "PenntexMidstreamPartnersLp_20150416_S-1A_EX-10.4_9042833_EX-10.4_Transportation Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3274
+ },
+ {
+  "contract": "PenntexMidstreamPartnersLp_20150416_S-1A_EX-10.4_9042833_EX-10.4_Transportation Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2777
+ },
+ {
+  "contract": "PenntexMidstreamPartnersLp_20150416_S-1A_EX-10.4_9042833_EX-10.4_Transportation Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 2751
+ },
+ {
+  "contract": "PalmerSquareCapitalBdcInc_20200116_10-12GA_EX-10.6_11949289_EX-10.6_Trademark License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 5220
+ },
+ {
+  "contract": "PalmerSquareCapitalBdcInc_20200116_10-12GA_EX-10.6_11949289_EX-10.6_Trademark License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3345
+ },
+ {
+  "contract": "PalmerSquareCapitalBdcInc_20200116_10-12GA_EX-10.6_11949289_EX-10.6_Trademark License Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3345
+ },
+ {
+  "contract": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3313
+ },
+ {
+  "contract": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3448
+ },
+ {
+  "contract": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2888
+ },
+ {
+  "contract": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 3441
+ },
+ {
+  "contract": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3240
+ },
+ {
+  "contract": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3310
+ },
+ {
+  "contract": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 3092
+ },
+ {
+  "contract": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+  "clause": "non_compete",
+  "found": false,
+  "chars": 3310
+ },
+ {
+  "contract": "KNOWLABS,INC_08_15_2005-EX-10-INTELLECTUAL PROPERTY AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2905
+ },
+ {
+  "contract": "HerImports_20161018_8-KA_EX-10.14_9765707_EX-10.14_Maintenance Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3423
+ },
+ {
+  "contract": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2490
+ },
+ {
+  "contract": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 1381
+ },
+ {
+  "contract": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2663
+ },
+ {
+  "contract": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2121
+ },
+ {
+  "contract": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement",
+  "clause": "warranty_duration",
+  "found": true,
+  "chars": 2529
+ },
+ {
+  "contract": "WESTERN COPPER - NON-COMPETITION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2040
+ },
+ {
+  "contract": "WESTERN COPPER - NON-COMPETITION AGREEMENT",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 1348
+ },
+ {
+  "contract": "CcRealEstateIncomeFundadv_20181205_POS 8C_EX-99.(H)(3)_11447739_EX-99.(H)(3)_Marketing Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2716
+ },
+ {
+  "contract": "CcRealEstateIncomeFundadv_20181205_POS 8C_EX-99.(H)(3)_11447739_EX-99.(H)(3)_Marketing Agreement",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 4731
+ },
+ {
+  "contract": "CcRealEstateIncomeFundadv_20181205_POS 8C_EX-99.(H)(3)_11447739_EX-99.(H)(3)_Marketing Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3543
+ },
+ {
+  "contract": "CcRealEstateIncomeFundadv_20181205_POS 8C_EX-99.(H)(3)_11447739_EX-99.(H)(3)_Marketing Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3439
+ },
+ {
+  "contract": "QIWI_06_16_2017-EX-99.(D)(2)-COOPERATION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 1553
+ },
+ {
+  "contract": "QIWI_06_16_2017-EX-99.(D)(2)-COOPERATION AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3465
+ },
+ {
+  "contract": "QIWI_06_16_2017-EX-99.(D)(2)-COOPERATION AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": false,
+  "chars": 2831
+ },
+ {
+  "contract": "LejuHoldingsLtd_20140121_DRS (on F-1)_EX-10.26_8473102_EX-10.26_Content License Agreement1",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3512
+ },
+ {
+  "contract": "LejuHoldingsLtd_20140121_DRS (on F-1)_EX-10.26_8473102_EX-10.26_Content License Agreement1",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 3511
+ },
+ {
+  "contract": "LejuHoldingsLtd_20140121_DRS (on F-1)_EX-10.26_8473102_EX-10.26_Content License Agreement1",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3256
+ },
+ {
+  "contract": "LejuHoldingsLtd_20140121_DRS (on F-1)_EX-10.26_8473102_EX-10.26_Content License Agreement1",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 3256
+ },
+ {
+  "contract": "ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3445
+ },
+ {
+  "contract": "ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3447
+ },
+ {
+  "contract": "ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3144
+ },
+ {
+  "contract": "ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement",
+  "clause": "audit_rights",
+  "found": false,
+  "chars": 3325
+ },
+ {
+  "contract": "ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3446
+ },
+ {
+  "contract": "ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3349
+ },
+ {
+  "contract": "ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3447
+ },
+ {
+  "contract": "VEONEER,INC_02_21_2020-EX-10.11-JOINT VENTURE AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 5579
+ },
+ {
+  "contract": "KENTUCKYUTILITIESCO_03_25_2003-EX-10.65-TRANSPORTATION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3383
+ },
+ {
+  "contract": "KENTUCKYUTILITIESCO_03_25_2003-EX-10.65-TRANSPORTATION AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2633
+ },
+ {
+  "contract": "ORBSATCORP_08_17_2007-EX-7.3-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2046
+ },
+ {
+  "contract": "ORBSATCORP_08_17_2007-EX-7.3-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 1961
+ },
+ {
+  "contract": "ORBSATCORP_08_17_2007-EX-7.3-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "non_compete",
+  "found": false,
+  "chars": 1524
+ },
+ {
+  "contract": "ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3436
+ },
+ {
+  "contract": "ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3522
+ },
+ {
+  "contract": "ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 3437
+ },
+ {
+  "contract": "ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 3437
+ },
+ {
+  "contract": "XinhuaSportsEntertainmentLtd_20070221_F-1_EX-99.4_645553_EX-99.4_Content License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 5831
+ },
+ {
+  "contract": "XinhuaSportsEntertainmentLtd_20070221_F-1_EX-99.4_645553_EX-99.4_Content License Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 4959
+ },
+ {
+  "contract": "XinhuaSportsEntertainmentLtd_20070221_F-1_EX-99.4_645553_EX-99.4_Content License Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 6225
+ },
+ {
+  "contract": "WOMENSGOLFUNLIMITEDINC_03_29_2000-EX-10.13-ENDORSEMENT AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3715
+ },
+ {
+  "contract": "WOMENSGOLFUNLIMITEDINC_03_29_2000-EX-10.13-ENDORSEMENT AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2305
+ },
+ {
+  "contract": "WOMENSGOLFUNLIMITEDINC_03_29_2000-EX-10.13-ENDORSEMENT AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 2526
+ },
+ {
+  "contract": "WOMENSGOLFUNLIMITEDINC_03_29_2000-EX-10.13-ENDORSEMENT AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2009
+ },
+ {
+  "contract": "WOMENSGOLFUNLIMITEDINC_03_29_2000-EX-10.13-ENDORSEMENT AGREEMENT",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 2916
+ },
+ {
+  "contract": "CARDAX,INC_08_19_2014-EX-10.1-COLLABORATION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3326
+ },
+ {
+  "contract": "CARDAX,INC_08_19_2014-EX-10.1-COLLABORATION AGREEMENT",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 3327
+ },
+ {
+  "contract": "CARDAX,INC_08_19_2014-EX-10.1-COLLABORATION AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3327
+ },
+ {
+  "contract": "CARDAX,INC_08_19_2014-EX-10.1-COLLABORATION AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 5726
+ },
+ {
+  "contract": "CARDAX,INC_08_19_2014-EX-10.1-COLLABORATION AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3328
+ },
+ {
+  "contract": "CARDAX,INC_08_19_2014-EX-10.1-COLLABORATION AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3327
+ },
+ {
+  "contract": "ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC.",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 1978
+ },
+ {
+  "contract": "ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC.",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2758
+ },
+ {
+  "contract": "ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC.",
+  "clause": "exclusivity",
+  "found": true,
+  "chars": 2773
+ },
+ {
+  "contract": "ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC.",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2261
+ },
+ {
+  "contract": "ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC.",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 1840
+ },
+ {
+  "contract": "NmfSlfIInc_20200115_10-12GA_EX-10.5_11946987_EX-10.5_Trademark License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3462
+ },
+ {
+  "contract": "NmfSlfIInc_20200115_10-12GA_EX-10.5_11946987_EX-10.5_Trademark License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3447
+ },
+ {
+  "contract": "NmfSlfIInc_20200115_10-12GA_EX-10.5_11946987_EX-10.5_Trademark License Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3461
+ },
+ {
+  "contract": "ClickstreamCorp_20200330_1-A_EX1A-6 MAT CTRCT_12089935_EX1A-6 MAT CTRCT_Development Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3493
+ },
+ {
+  "contract": "ClickstreamCorp_20200330_1-A_EX1A-6 MAT CTRCT_12089935_EX1A-6 MAT CTRCT_Development Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3527
+ },
+ {
+  "contract": "ClickstreamCorp_20200330_1-A_EX1A-6 MAT CTRCT_12089935_EX1A-6 MAT CTRCT_Development Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3528
+ },
+ {
+  "contract": "ClickstreamCorp_20200330_1-A_EX1A-6 MAT CTRCT_12089935_EX1A-6 MAT CTRCT_Development Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3527
+ },
+ {
+  "contract": "ClickstreamCorp_20200330_1-A_EX1A-6 MAT CTRCT_12089935_EX1A-6 MAT CTRCT_Development Agreement",
+  "clause": "non_compete",
+  "found": false,
+  "chars": 3491
+ },
+ {
+  "contract": "ClickstreamCorp_20200330_1-A_EX1A-6 MAT CTRCT_12089935_EX1A-6 MAT CTRCT_Development Agreement",
+  "clause": "warranty_duration",
+  "found": true,
+  "chars": 3527
+ },
+ {
+  "contract": "AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement2",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3035
+ },
+ {
+  "contract": "PROLONGINTERNATIONALCORP_03_23_1998-EX-10.16-SPONSORSHIP AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2190
+ },
+ {
+  "contract": "PROLONGINTERNATIONALCORP_03_23_1998-EX-10.16-SPONSORSHIP AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 1561
+ },
+ {
+  "contract": "PROLONGINTERNATIONALCORP_03_23_1998-EX-10.16-SPONSORSHIP AGREEMENT",
+  "clause": "exclusivity",
+  "found": true,
+  "chars": 1885
+ },
+ {
+  "contract": "PROLONGINTERNATIONALCORP_03_23_1998-EX-10.16-SPONSORSHIP AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2322
+ },
+ {
+  "contract": "ELFBEAUTY,INC_07_02_2020-EX-10.1-COOPERATION AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2962
+ },
+ {
+  "contract": "ELFBEAUTY,INC_07_02_2020-EX-10.1-COOPERATION AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2581
+ },
+ {
+  "contract": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 4310
+ },
+ {
+  "contract": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 3447
+ },
+ {
+  "contract": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+  "clause": "cap_on_liability",
+  "found": false,
+  "chars": 3446
+ },
+ {
+  "contract": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 3446
+ },
+ {
+  "contract": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3445
+ },
+ {
+  "contract": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3446
+ },
+ {
+  "contract": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 4336
+ },
+ {
+  "contract": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+  "clause": "warranty_duration",
+  "found": false,
+  "chars": 3310
+ },
+ {
+  "contract": "OPTIMIZEDTRANSPORTATIONMANAGEMENT,INC_07_26_2000-EX-6.6-DISTRIBUTOR AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 1992
+ },
+ {
+  "contract": "OPTIMIZEDTRANSPORTATIONMANAGEMENT,INC_07_26_2000-EX-6.6-DISTRIBUTOR AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 2433
+ },
+ {
+  "contract": "OPTIMIZEDTRANSPORTATIONMANAGEMENT,INC_07_26_2000-EX-6.6-DISTRIBUTOR AGREEMENT",
+  "clause": "exclusivity",
+  "found": true,
+  "chars": 2658
+ },
+ {
+  "contract": "OPTIMIZEDTRANSPORTATIONMANAGEMENT,INC_07_26_2000-EX-6.6-DISTRIBUTOR AGREEMENT",
+  "clause": "warranty_duration",
+  "found": true,
+  "chars": 2100
+ },
+ {
+  "contract": "LUCIDINC_04_15_2011-EX-10.9-DISTRIBUTOR AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2835
+ },
+ {
+  "contract": "LUCIDINC_04_15_2011-EX-10.9-DISTRIBUTOR AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3012
+ },
+ {
+  "contract": "LUCIDINC_04_15_2011-EX-10.9-DISTRIBUTOR AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3012
+ },
+ {
+  "contract": "LUCIDINC_04_15_2011-EX-10.9-DISTRIBUTOR AGREEMENT",
+  "clause": "exclusivity",
+  "found": true,
+  "chars": 2930
+ },
+ {
+  "contract": "LUCIDINC_04_15_2011-EX-10.9-DISTRIBUTOR AGREEMENT",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 3011
+ },
+ {
+  "contract": "LUCIDINC_04_15_2011-EX-10.9-DISTRIBUTOR AGREEMENT",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 3306
+ },
+ {
+  "contract": "LIGHTBRIDGECORP_11_23_2015-EX-10.26-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 5492
+ },
+ {
+  "contract": "LIGHTBRIDGECORP_11_23_2015-EX-10.26-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 6330
+ },
+ {
+  "contract": "LIGHTBRIDGECORP_11_23_2015-EX-10.26-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 4470
+ },
+ {
+  "contract": "MSCIINC_02_28_2008-EX-10.10-",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 1715
+ },
+ {
+  "contract": "MSCIINC_02_28_2008-EX-10.10-",
+  "clause": "cap_on_liability",
+  "found": false,
+  "chars": 1720
+ },
+ {
+  "contract": "Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3144
+ },
+ {
+  "contract": "Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreement",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 3470
+ },
+ {
+  "contract": "Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3473
+ },
+ {
+  "contract": "Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreement",
+  "clause": "insurance",
+  "found": false,
+  "chars": 3471
+ },
+ {
+  "contract": "MphaseTechnologiesInc_20030911_10-K_EX-10.15_1560667_EX-10.15_Co-Branding Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2252
+ },
+ {
+  "contract": "MphaseTechnologiesInc_20030911_10-K_EX-10.15_1560667_EX-10.15_Co-Branding Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 1917
+ },
+ {
+  "contract": "MphaseTechnologiesInc_20030911_10-K_EX-10.15_1560667_EX-10.15_Co-Branding Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 1951
+ },
+ {
+  "contract": "MphaseTechnologiesInc_20030911_10-K_EX-10.15_1560667_EX-10.15_Co-Branding Agreement",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 2007
+ },
+ {
+  "contract": "MphaseTechnologiesInc_20030911_10-K_EX-10.15_1560667_EX-10.15_Co-Branding Agreement",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 2033
+ },
+ {
+  "contract": "SIBANNAC,INC_12_04_2017-EX-2.1-Strategic Alliance Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3051
+ },
+ {
+  "contract": "SIBANNAC,INC_12_04_2017-EX-2.1-Strategic Alliance Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2767
+ },
+ {
+  "contract": "SIBANNAC,INC_12_04_2017-EX-2.1-Strategic Alliance Agreement",
+  "clause": "termination_for_convenience",
+  "found": false,
+  "chars": 2767
+ },
+ {
+  "contract": "MERITLIFEINSURANCECO_06_19_2020-EX-10.(XIV)-MASTER SERVICES AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3408
+ },
+ {
+  "contract": "MERITLIFEINSURANCECO_06_19_2020-EX-10.(XIV)-MASTER SERVICES AGREEMENT",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 3408
+ },
+ {
+  "contract": "MERITLIFEINSURANCECO_06_19_2020-EX-10.(XIV)-MASTER SERVICES AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 3407
+ },
+ {
+  "contract": "MERITLIFEINSURANCECO_06_19_2020-EX-10.(XIV)-MASTER SERVICES AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3407
+ },
+ {
+  "contract": "MERITLIFEINSURANCECO_06_19_2020-EX-10.(XIV)-MASTER SERVICES AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3407
+ },
+ {
+  "contract": "LOOKSMARTLTD_07_20_2012-EX-99.(D)(I)-SPONSORSHIP AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3351
+ },
+ {
+  "contract": "LOOKSMARTLTD_07_20_2012-EX-99.(D)(I)-SPONSORSHIP AGREEMENT",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 3207
+ },
+ {
+  "contract": "AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3534
+ },
+ {
+  "contract": "AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3535
+ },
+ {
+  "contract": "AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 4686
+ },
+ {
+  "contract": "AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 3535
+ },
+ {
+  "contract": "AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3537
+ },
+ {
+  "contract": "AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 4736
+ },
+ {
+  "contract": "SUNTRONCORP_05_17_2006-EX-10.22-MAINTENANCE AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2537
+ },
+ {
+  "contract": "SUNTRONCORP_05_17_2006-EX-10.22-MAINTENANCE AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": false,
+  "chars": 3327
+ },
+ {
+  "contract": "GSITECHNOLOGYINC_11_16_2009-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT between SONY ELECTRONICS INC. and GSI TECHNOLOGY, INC.",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3556
+ },
+ {
+  "contract": "GSITECHNOLOGYINC_11_16_2009-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT between SONY ELECTRONICS INC. and GSI TECHNOLOGY, INC.",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3672
+ },
+ {
+  "contract": "GSITECHNOLOGYINC_11_16_2009-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT between SONY ELECTRONICS INC. and GSI TECHNOLOGY, INC.",
+  "clause": "audit_rights",
+  "found": false,
+  "chars": 3672
+ },
+ {
+  "contract": "GSITECHNOLOGYINC_11_16_2009-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT between SONY ELECTRONICS INC. and GSI TECHNOLOGY, INC.",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 2942
+ },
+ {
+  "contract": "ChinaRealEstateInformationCorp_20090929_F-1_EX-10.32_4771615_EX-10.32_Content License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2039
+ },
+ {
+  "contract": "ChinaRealEstateInformationCorp_20090929_F-1_EX-10.32_4771615_EX-10.32_Content License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 4182
+ },
+ {
+  "contract": "ChinaRealEstateInformationCorp_20090929_F-1_EX-10.32_4771615_EX-10.32_Content License Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 4131
+ },
+ {
+  "contract": "ChinaRealEstateInformationCorp_20090929_F-1_EX-10.32_4771615_EX-10.32_Content License Agreement",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 2641
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 3372
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3185
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": false,
+  "chars": 3378
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2680
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3080
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3375
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2631
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 3262
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 3263
+ },
+ {
+  "contract": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "warranty_duration",
+  "found": true,
+  "chars": 2843
+ },
+ {
+  "contract": "KIROMICBIOPHARMA,INC_04_08_2020-EX-10.28-JOINT VENTURE AGREEMENT",
+  "clause": "governing_law",
+  "found": false,
+  "chars": 2840
+ },
+ {
+  "contract": "KIROMICBIOPHARMA,INC_04_08_2020-EX-10.28-JOINT VENTURE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 3084
+ },
+ {
+  "contract": "KIROMICBIOPHARMA,INC_04_08_2020-EX-10.28-JOINT VENTURE AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 2489
+ },
+ {
+  "contract": "KIROMICBIOPHARMA,INC_04_08_2020-EX-10.28-JOINT VENTURE AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 2200
+ },
+ {
+  "contract": "KIROMICBIOPHARMA,INC_04_08_2020-EX-10.28-JOINT VENTURE AGREEMENT",
+  "clause": "change_of_control",
+  "found": false,
+  "chars": 2546
+ },
+ {
+  "contract": "IdeanomicsInc_20160330_10-K_EX-10.26_9512211_EX-10.26_Content License Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2759
+ },
+ {
+  "contract": "IdeanomicsInc_20160330_10-K_EX-10.26_9512211_EX-10.26_Content License Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 5116
+ },
+ {
+  "contract": "IdeanomicsInc_20160330_10-K_EX-10.26_9512211_EX-10.26_Content License Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 5410
+ },
+ {
+  "contract": "IdeanomicsInc_20160330_10-K_EX-10.26_9512211_EX-10.26_Content License Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 2868
+ },
+ {
+  "contract": "REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "governing_law",
+  "found": false,
+  "chars": 5549
+ },
+ {
+  "contract": "REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 5516
+ },
+ {
+  "contract": "REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": false,
+  "chars": 5948
+ },
+ {
+  "contract": "REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 5930
+ },
+ {
+  "contract": "VERTEXENERGYINC_08_14_2014-EX-10.24-OPERATION AND MAINTENANCE AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2434
+ },
+ {
+  "contract": "VERTEXENERGYINC_08_14_2014-EX-10.24-OPERATION AND MAINTENANCE AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2658
+ },
+ {
+  "contract": "VERTEXENERGYINC_08_14_2014-EX-10.24-OPERATION AND MAINTENANCE AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2678
+ },
+ {
+  "contract": "VERTEXENERGYINC_08_14_2014-EX-10.24-OPERATION AND MAINTENANCE AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 1994
+ },
+ {
+  "contract": "VERTEXENERGYINC_08_14_2014-EX-10.24-OPERATION AND MAINTENANCE AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 3545
+ },
+ {
+  "contract": "VERTEXENERGYINC_08_14_2014-EX-10.24-OPERATION AND MAINTENANCE AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3428
+ },
+ {
+  "contract": "ALCOSTORESINC_12_14_2005-EX-10.26-AGENCY AGREEMENT",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 5990
+ },
+ {
+  "contract": "ALCOSTORESINC_12_14_2005-EX-10.26-AGENCY AGREEMENT",
+  "clause": "termination_for_convenience",
+  "found": true,
+  "chars": 5173
+ },
+ {
+  "contract": "MERCATAINC_03_09_2000-EX-10.21-SPONSORSHIP AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 4306
+ },
+ {
+  "contract": "MERCATAINC_03_09_2000-EX-10.21-SPONSORSHIP AGREEMENT",
+  "clause": "anti_assignment",
+  "found": false,
+  "chars": 3455
+ },
+ {
+  "contract": "MERCATAINC_03_09_2000-EX-10.21-SPONSORSHIP AGREEMENT",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 2172
+ },
+ {
+  "contract": "SmartRxSystemsInc_20180914_1-A_EX1A-6 MAT CTRCT_11351705_EX1A-6 MAT CTRCT_Distributor Agreement",
+  "clause": "governing_law",
+  "found": false,
+  "chars": 3537
+ },
+ {
+  "contract": "SmartRxSystemsInc_20180914_1-A_EX1A-6 MAT CTRCT_11351705_EX1A-6 MAT CTRCT_Distributor Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 3538
+ },
+ {
+  "contract": "SmartRxSystemsInc_20180914_1-A_EX1A-6 MAT CTRCT_11351705_EX1A-6 MAT CTRCT_Distributor Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 3536
+ },
+ {
+  "contract": "SmartRxSystemsInc_20180914_1-A_EX1A-6 MAT CTRCT_11351705_EX1A-6 MAT CTRCT_Distributor Agreement",
+  "clause": "insurance",
+  "found": true,
+  "chars": 3538
+ },
+ {
+  "contract": "LECLANCHE\u0301 S.A. - JOINT DEVELOPMENT AND MARKETING AGREEMENT",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 2051
+ },
+ {
+  "contract": "LECLANCHE\u0301 S.A. - JOINT DEVELOPMENT AND MARKETING AGREEMENT",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 2199
+ },
+ {
+  "contract": "LECLANCHE\u0301 S.A. - JOINT DEVELOPMENT AND MARKETING AGREEMENT",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 2429
+ },
+ {
+  "contract": "LECLANCHE\u0301 S.A. - JOINT DEVELOPMENT AND MARKETING AGREEMENT",
+  "clause": "insurance",
+  "found": true,
+  "chars": 1932
+ },
+ {
+  "contract": "LECLANCHE\u0301 S.A. - JOINT DEVELOPMENT AND MARKETING AGREEMENT",
+  "clause": "change_of_control",
+  "found": false,
+  "chars": 2256
+ },
+ {
+  "contract": "PLAYAHOTELS_RESORTSNV_03_14_2017-EX-10.22-STRATEGIC ALLIANCE AGREEMENT (Hyatt Ziva Cancun)",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 4085
+ },
+ {
+  "contract": "PLAYAHOTELS_RESORTSNV_03_14_2017-EX-10.22-STRATEGIC ALLIANCE AGREEMENT (Hyatt Ziva Cancun)",
+  "clause": "cap_on_liability",
+  "found": false,
+  "chars": 4132
+ },
+ {
+  "contract": "HealthcentralCom_19991108_S-1A_EX-10.27_6623292_EX-10.27_Co-Branding Agreement",
+  "clause": "governing_law",
+  "found": true,
+  "chars": 7955
+ },
+ {
+  "contract": "HealthcentralCom_19991108_S-1A_EX-10.27_6623292_EX-10.27_Co-Branding Agreement",
+  "clause": "anti_assignment",
+  "found": true,
+  "chars": 5559
+ },
+ {
+  "contract": "HealthcentralCom_19991108_S-1A_EX-10.27_6623292_EX-10.27_Co-Branding Agreement",
+  "clause": "cap_on_liability",
+  "found": true,
+  "chars": 8037
+ },
+ {
+  "contract": "HealthcentralCom_19991108_S-1A_EX-10.27_6623292_EX-10.27_Co-Branding Agreement",
+  "clause": "audit_rights",
+  "found": true,
+  "chars": 5763
+ },
+ {
+  "contract": "HealthcentralCom_19991108_S-1A_EX-10.27_6623292_EX-10.27_Co-Branding Agreement",
+  "clause": "exclusivity",
+  "found": false,
+  "chars": 1998
+ },
+ {
+  "contract": "HealthcentralCom_19991108_S-1A_EX-10.27_6623292_EX-10.27_Co-Branding Agreement",
+  "clause": "change_of_control",
+  "found": true,
+  "chars": 2945
+ },
+ {
+  "contract": "HealthcentralCom_19991108_S-1A_EX-10.27_6623292_EX-10.27_Co-Branding Agreement",
+  "clause": "non_compete",
+  "found": true,
+  "chars": 4258
+ }
+]

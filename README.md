@@ -63,7 +63,8 @@ source ranking are not model output.
 
 ```
 question → injection guard → GPU queue (position told at once) → cache, exact or a reworded question citing the
-         same provisions → find a named document → vector search, plus keyword search for citations
+         same provisions → find a named document → split a two-part law question → vector search, plus keyword
+         search for citations
          → rerank where it helps → follow a cited provision's references → LLM (Ollama by default, or vLLM; streamed)
          → relevance and citation checks → audit log
 ```
@@ -122,6 +123,14 @@ Things to keep in mind:
 
 [Second round](eval/reports/retrieval_round2_2026-11/README.md), [first held-out round](eval/reports/heldout_2026-11/README.md),
 both with every attempt.
+
+### Two questions in one message
+
+With five chunks, reranking a message that asks two things tends to fill the context for neither in full. Law search now
+searches each question on its own and takes their results in turn ([D-025](docs/DECISIONS.md)). On the held-out
+questions, both provisions reached the model for 15 of 36 two-part messages, from 0, and single questions were unchanged.
+The questions were written by the developer and no model was called, so this shows what reaches the model, not how good
+the answer is. [Method and results](eval/rag_ideas/README.md), including ideas that didn't help.
 
 ### German reranking: GerDaLIR
 
@@ -283,6 +292,7 @@ times, the failure modes that were tested and what breaks at ten times the load.
 | Hidden instructions in documents can still work | 1 of 120 BIPIA attacks was followed: it asked for the reply in French and got it |
 | The input guard doesn't stop prompt injection | It catches 0% of public test attacks; it only blocks plain attempts at the model's instructions |
 | A question about a chosen document is never refused for weak retrieval | Whether the model declines when the document doesn't answer is unmeasured ([D-012](docs/DECISIONS.md)) |
+| Half of a two-part law question may be unanswerable | The message now usually passes the refusal check on the other half (refused 5 of 24, from 18), so the model must say what it can't answer; whether it does is unmeasured (D-025) |
 | A bare article number takes the law of the best retrieved chunk | "What does Article 12 require?" now answers from the GDPR, without saying so; a question meant for the AI Act would get the GDPR |
 | The gap analysis over-reports missing clauses | 126 of its 1,000 CUAD test decisions called a present clause missing; a "missing" for exclusivity is no better than guessing, and anti-assignment and cap on liability have about 20 false alarms each ([per clause](eval/reports/gap_agent_2026-11/README.md)) |
 | Graph extraction swaps the LLM out | It uses the smaller aux model, and only one model fits the GPU, so the next answer waits 25-100 s for Qwen3 8B to reload |
