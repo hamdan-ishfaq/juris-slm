@@ -732,6 +732,11 @@ async def _prepare(
     return {"context": context, "sources": sources, "ranked": ranked, "cache_org": cache_org}
 
 
+def _has_earlier_turns(question: str, history: list[dict[str, str]] | None) -> bool:
+    """Whether the history holds anything besides the question itself, which the chat route has already stored."""
+    return any((m["role"], m["content"]) != ("user", question) for m in history or [])
+
+
 async def _finish(
     db: AsyncSession,
     question: str,
@@ -740,6 +745,7 @@ async def _finish(
     *,
     use_law_corpus: bool,
     document_id: str | None,
+    history: list[dict[str, str]] | None,
 ) -> dict:
     """Everything after generation: grounding, citation and support checks, the extractive fallback, and the cache."""
     context, sources, ranked = prepared["context"], prepared["sources"], prepared["ranked"]
@@ -784,7 +790,8 @@ async def _finish(
         "support": support,
         "draft_changed": draft_changed,
     }
-    if use_law_corpus and not document_id:
+    # The cache is shared by the organisation, and an answer written with someone's earlier turns may repeat them.
+    if use_law_corpus and not document_id and not _has_earlier_turns(question, history):
         await set_cached_answer_async(question, use_law_corpus=True, document_id=None, payload=result,
                                       org_id=prepared.get("cache_org"),
                                       embed=lambda: _question_vector(question))
@@ -817,7 +824,8 @@ async def _answer_question(
         return prepared["result"]
     with trace_rag_step("generate"):
         answer = await generate_rag(_history_block(history) + prepared["context"], question)
-    return await _finish(db, question, answer, prepared, use_law_corpus=use_law_corpus, document_id=document_id)
+    return await _finish(db, question, answer, prepared, use_law_corpus=use_law_corpus, document_id=document_id,
+                         history=history)
 
 
 async def answer_question_stream(
@@ -864,7 +872,8 @@ async def answer_question_stream(
                         yield {"type": "token", "content": chunk}
                 yield {"type": "checking"}
                 result = await _finish(
-                    db, question, draft, prepared, use_law_corpus=use_law_corpus, document_id=document_id
+                    db, question, draft, prepared, use_law_corpus=use_law_corpus, document_id=document_id,
+                    history=history,
                 )
             span.set_attribute("answer.mode", result.get("answer_mode", ""))
     yield {

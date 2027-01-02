@@ -779,3 +779,28 @@ stop a model from making things up.
 
 **Revisit if:** A better local model, or the bge-m3 passages (unmeasured here), raises detection or makes the
 contradiction label usable.
+
+## D-024: One document check, local ports, and an audit chain checked against an outside checkpoint
+**Date:** 2027-01-02 · **Status:** Accepted
+
+**Context:** A review of the access and audit code found that the workspace routes checked the matter but not a
+document's confidentiality; contract review checked the matter in the URL but not that the document was in it; answers
+shaped by one user's chat history were cached for the organisation; the compose file published the database and Redis to
+the network; two audit events written together linked to the same parent; and deleting the newest events left a chain
+that verified.
+
+| Option for the audit chain | Good | Bad | Effort |
+|---|---|---|---|
+| Lock per organisation on append, and `verify?checkpoint=` with a hash kept outside the server | no new secret, no migration; shows truncation and rewrite | someone has to keep checkpoints; later events aren't covered | small |
+| HMAC every event with a server key | forging needs the key | key handling, a rule for old rows; the key sits on the same host; doesn't show truncation | medium |
+| Ship events to a separate append-only store | strongest | another system to run on an offline install | large |
+
+**Decision:** Every route that names a document calls `get_document_in_matter`. Appends take a transaction advisory lock
+for the organisation, and contract review commits after each step so the lock is short. `verify` accepts a checkpoint.
+Answers built on earlier turns are not cached. Ports bind to `127.0.0.1`. Documents are not offered over MCP.
+
+**Consequences:** Follow-up questions in a thread no longer fill the cache (they can still be answered from it).
+Verification is tamper-evident only up to the last checkpoint someone kept. Reading a document is still not logged.
+
+**Revisit if:** An install needs proof without a person keeping checkpoints, or must log every read.
+

@@ -283,6 +283,7 @@ def sweep_documents_task():
 def gap_analysis_task(job_id: str):
     async def _run() -> dict:
         from db import User
+        from deps import get_document_in_matter
         from services.agents.gap_analysis import run_gap_analysis
         from services.workflow_jobs import get_job, update_job
 
@@ -297,6 +298,8 @@ def gap_analysis_task(job_id: str):
                 user = await db.get(User, uuid.UUID(meta["user_id"]))
                 if not user:
                     raise ValueError("User not found")
+                # Checked again here: access may have been removed while the job waited.
+                await get_document_in_matter(db, user, uuid.UUID(meta["matter_id"]), uuid.UUID(meta["document_id"]))
                 with gpu_gate.background_lane():  # each model call waits for users' questions (D-021)
                     report = await run_gap_analysis(
                         db,
@@ -304,6 +307,7 @@ def gap_analysis_task(job_id: str):
                         document_id=uuid.UUID(meta["document_id"]),
                         user=user,
                         baseline=meta.get("baseline", "gdpr"),
+                        commit=db.commit,
                     )
                 await db.commit()
             update_job(job_id, status="completed", progress_step="report", report=report)

@@ -1,0 +1,48 @@
+{
+ "writers": 20,
+ "trials": [
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  },
+  {
+   "forked_events": 0,
+   "verify_valid": true
+  }
+ ],
+ "events": 200,
+ "forked_events": 0,
+ "trials_reported_tampered": 0
+}

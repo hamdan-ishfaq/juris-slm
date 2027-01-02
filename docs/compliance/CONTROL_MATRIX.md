@@ -30,7 +30,7 @@ This matrix maps common enterprise controls to **implemented product evidence** 
 | **A.5.15** | Access control | RBAC + matter roles + confidentiality tiers | 1, 4 |
 | **A.5.16** | Identity management | Users, orgs, roles | 9A |
 | **A.5.28** | Collection of evidence | Audit events, hash chain with `/verify` | 9E |
-| **A.5.33** | Protection of records | Tamper-evident audit chain | 9E |
+| **A.5.33** | Protection of records | Audit hash chain; truncation or rewrite shows only against a checkpoint kept outside the server | 9E |
 | **A.8.2** | Privileged access | `org_admin` / `owner` for admin, audit, holds | 4 |
 | **A.8.9** | Configuration management | `.env` profile, air-gap bundle | 8 |
 | **A.8.15** | Logging | Chat query hash, document actions, agent steps | 1, 9D |

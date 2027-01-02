@@ -15,8 +15,8 @@ from contract_schemas import (
     DocumentVersionResponse,
     WorkspaceSaveRequest,
 )
-from db import ClauseAnnotation, DocumentVersion, MatterDocument, User, get_db
-from deps import get_current_user, require_matter_access
+from db import ClauseAnnotation, DocumentVersion, User, get_db
+from deps import get_current_user, get_document_in_matter, require_matter_access
 from services.ml_executor import run_blocking
 from services.audit_log import log_audit
 from services.contract_workspace import ensure_initial_version, get_latest_version, save_new_version
@@ -37,17 +37,6 @@ def _version_response(v: DocumentVersion) -> DocumentVersionResponse:
     )
 
 
-async def _get_doc(db: AsyncSession, user: User, matter_id: UUID, document_id: UUID) -> MatterDocument:
-    await require_matter_access(matter_id, user, db, min_role="viewer")
-    result = await db.execute(
-        select(MatterDocument).where(MatterDocument.id == document_id, MatterDocument.matter_id == matter_id)
-    )
-    doc = result.scalar_one_or_none()
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found")
-    return doc
-
-
 @router.get("/{matter_id}/documents/{document_id}/workspace", response_model=DocumentVersionResponse)
 async def get_workspace(
     matter_id: UUID,
@@ -55,7 +44,7 @@ async def get_workspace(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    doc = await _get_doc(db, user, matter_id, document_id)
+    doc = await get_document_in_matter(db, user, matter_id, document_id)
     version = await ensure_initial_version(db, doc, user)
     await db.commit()
     return _version_response(version)
@@ -70,7 +59,7 @@ async def save_workspace(
     db: AsyncSession = Depends(get_db),
 ):
     await require_matter_access(matter_id, user, db, min_role="editor")
-    doc = await _get_doc(db, user, matter_id, document_id)
+    doc = await get_document_in_matter(db, user, matter_id, document_id)
     try:
         version = await save_new_version(
             db,
@@ -101,7 +90,7 @@ async def list_versions(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    doc = await _get_doc(db, user, matter_id, document_id)
+    doc = await get_document_in_matter(db, user, matter_id, document_id)
     rows = await db.execute(
         select(DocumentVersion)
         .where(DocumentVersion.document_id == doc.id)
@@ -117,7 +106,7 @@ async def list_annotations(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    await _get_doc(db, user, matter_id, document_id)
+    await get_document_in_matter(db, user, matter_id, document_id)
     rows = await db.execute(
         select(ClauseAnnotation)
         .where(ClauseAnnotation.document_id == document_id)
@@ -146,7 +135,7 @@ async def create_annotation(
     db: AsyncSession = Depends(get_db),
 ):
     await require_matter_access(matter_id, user, db, min_role="editor")
-    doc = await _get_doc(db, user, matter_id, document_id)
+    doc = await get_document_in_matter(db, user, matter_id, document_id)
     version = await get_latest_version(db, doc.id) or await ensure_initial_version(db, doc, user)
     ann = ClauseAnnotation(
         id=uuid.uuid4(),
@@ -177,7 +166,7 @@ async def export_docx(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    doc = await _get_doc(db, user, matter_id, document_id)
+    doc = await get_document_in_matter(db, user, matter_id, document_id)
     version = await ensure_initial_version(db, doc, user)
     anns = (
         await db.execute(select(ClauseAnnotation).where(ClauseAnnotation.document_id == document_id))

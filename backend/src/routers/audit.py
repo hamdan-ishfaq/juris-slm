@@ -128,8 +128,11 @@ async def export_audit_csv(
 async def verify_audit_chain(
     since: datetime | None = None,
     until: datetime | None = None,
+    checkpoint: str | None = Query(default=None, pattern="^[0-9a-f]{64}$"),
     user: User = Depends(require_role("org_admin", "owner")),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await verify_chain(db, org_id=user.org_id, since=since, until=until)
+    """Check the organisation's chain. Keep the returned ``chain_tail`` outside this server and pass it back later as
+    ``checkpoint``, so that deleted or rewritten events show up."""
+    result = await verify_chain(db, org_id=user.org_id, since=since, until=until, checkpoint=checkpoint)
     return AuditVerifyResponse(**result)

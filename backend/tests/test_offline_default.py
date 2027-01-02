@@ -131,3 +131,23 @@ def test_cloud_call_is_refused_without_opt_in(monkeypatch):
 )
 def test_the_ui_is_told_where_text_goes(env, expected):
     assert model_location(Settings(**env)) == expected
+
+
+def test_published_ports_listen_on_this_machine_only():
+    """The database holds every document and Redis has no password, so neither is published to the network."""
+    published = {
+        name: service["ports"] for name, service in _load_yaml(REPO / "docker-compose.yml")["services"].items()
+        if service.get("ports")
+    }
+    assert {"db", "cache", "api", "mcp", "ollama"} <= set(published)
+    open_to_network = [f"{name} {port}" for name, ports in published.items() for port in ports
+                       if not str(port).startswith("127.0.0.1:")]
+    assert open_to_network == []
+
+
+def test_production_override_adds_no_published_ports():
+    """Compose merges port lists, so an override must say !reset to remove one and must not publish one again."""
+    text = (REPO / "docker-compose.prod.yml").read_text(encoding="utf-8")
+    prod = _load_yaml(REPO / "docker-compose.prod.yml")["services"]
+    assert "ports" not in prod["api"]
+    assert text.count("ports: !reset []") == 2

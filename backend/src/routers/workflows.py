@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import User, get_db
-from deps import get_current_user, require_matter_access
+from deps import get_current_user, get_document_in_matter
 from rate_limit import limiter, rate_limit_exempt
 from gap_schemas import (
     GapAnalysisJobResponse,
@@ -29,7 +29,7 @@ async def start_gap_analysis(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    await require_matter_access(matter_id, user, db, min_role="viewer")
+    await get_document_in_matter(db, user, matter_id, body.document_id)
     job_id = create_job(
         "gap_analysis",
         meta={

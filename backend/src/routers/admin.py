@@ -165,6 +165,7 @@ async def update_user_role(
     if not admin_role_at_least(body.role, "member"):
         raise HTTPException(status_code=400, detail="Invalid role")
 
+    await log_audit(db, actor, "role_change", "user", str(user_id), {"from": target.role, "to": body.role})
     target.role = body.role
     await db.commit()
     await db.refresh(target)
