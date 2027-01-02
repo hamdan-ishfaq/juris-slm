@@ -1,0 +1,1869 @@
+[
+ {
+  "id": "a00",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "33"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "34"
+   ]
+  ],
+  "seconds": 6.22
+ },
+ {
+  "id": "a01",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "34"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "33"
+   ]
+  ],
+  "seconds": 1.02
+ },
+ {
+  "id": "a05",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    "38"
+   ],
+   [
+    "gdpr",
+    "37"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "39"
+   ],
+   [
+    "gdpr",
+    "37"
+   ]
+  ],
+  "seconds": 0.96
+ },
+ {
+  "id": "a06",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "35"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ]
+  ],
+  "seconds": 0.59
+ },
+ {
+  "id": "a10",
+  "kind": "answerable",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.61
+ },
+ {
+  "id": "a11",
+  "kind": "answerable",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.62
+ },
+ {
+  "id": "a15",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    "9"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "9"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ]
+  ],
+  "seconds": 0.99
+ },
+ {
+  "id": "a16",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "45"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "45"
+   ]
+  ],
+  "seconds": 0.58
+ },
+ {
+  "id": "a20",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    "5"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    null
+   ]
+  ],
+  "seconds": 0.59
+ },
+ {
+  "id": "a21",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    "14"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    "14"
+   ],
+   [
+    "eu_ai_act",
+    "26"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ]
+  ],
+  "seconds": 0.66
+ },
+ {
+  "id": "a25",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    "101"
+   ],
+   [
+    "eu_ai_act",
+    "99"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ]
+  ],
+  "seconds": 0.59
+ },
+ {
+  "id": "a26",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    "25"
+   ],
+   [
+    "eu_ai_act",
+    "26"
+   ],
+   [
+    "eu_ai_act",
+    "20"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    null
+   ]
+  ],
+  "seconds": 0.71
+ },
+ {
+  "id": "a30",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "439"
+   ],
+   [
+    "bgb",
+    "437"
+   ],
+   [
+    "bgb",
+    "634"
+   ],
+   [
+    "bgb",
+    "439"
+   ],
+   [
+    "bgb",
+    "445a"
+   ]
+  ],
+  "seconds": 0.74
+ },
+ {
+  "id": "a31",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "445b"
+   ],
+   [
+    "bgb",
+    "438"
+   ],
+   [
+    "bgb",
+    "477"
+   ],
+   [
+    "bgb",
+    "475e"
+   ],
+   [
+    "bgb",
+    "437"
+   ]
+  ],
+  "seconds": 0.73
+ },
+ {
+  "id": "a35",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "307"
+   ],
+   [
+    "bgb",
+    "308"
+   ],
+   [
+    "bgb",
+    "305c"
+   ],
+   [
+    "bgb",
+    "306"
+   ],
+   [
+    "bgb",
+    "512"
+   ]
+  ],
+  "seconds": 0.65
+ },
+ {
+  "id": "a36",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "356b"
+   ],
+   [
+    "bgb",
+    "355"
+   ],
+   [
+    "bgb",
+    "356e"
+   ],
+   [
+    "bgb",
+    "356d"
+   ],
+   [
+    "bgb",
+    "356c"
+   ]
+  ],
+  "seconds": 0.64
+ },
+ {
+  "id": "a40",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "138"
+   ],
+   [
+    "bgb",
+    "105"
+   ],
+   [
+    "bgb",
+    "494"
+   ],
+   [
+    "bgb",
+    "139"
+   ],
+   [
+    "bgb",
+    "288"
+   ]
+  ],
+  "seconds": 0.6
+ },
+ {
+  "id": "a41",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "145"
+   ],
+   [
+    "bgb",
+    "147"
+   ],
+   [
+    "bgb",
+    "657"
+   ],
+   [
+    "bgb",
+    "296"
+   ],
+   [
+    "bgb",
+    "146"
+   ]
+  ],
+  "seconds": 0.6
+ },
+ {
+  "id": "a45",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "314"
+   ],
+   [
+    "bgb",
+    "648a"
+   ],
+   [
+    "bgb",
+    "314"
+   ],
+   [
+    "bgb",
+    "626"
+   ],
+   [
+    "bgb",
+    "543"
+   ]
+  ],
+  "seconds": 0.6
+ },
+ {
+  "id": "a46",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "535"
+   ],
+   [
+    "bgb",
+    "581"
+   ],
+   [
+    "bgb",
+    "586"
+   ],
+   [
+    "bgb",
+    "576b"
+   ],
+   [
+    "bgb",
+    "546"
+   ]
+  ],
+  "seconds": 0.65
+ },
+ {
+  "id": "a50",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "613a"
+   ],
+   [
+    "bgb",
+    "623"
+   ],
+   [
+    "bgb",
+    "574b"
+   ],
+   [
+    "bgb",
+    "712"
+   ],
+   [
+    "bgb",
+    "2227"
+   ]
+  ],
+  "seconds": 0.58
+ },
+ {
+  "id": "a51",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "627"
+   ],
+   [
+    "bgb",
+    "628"
+   ],
+   [
+    "bgb",
+    "626"
+   ],
+   [
+    "bgb",
+    "314"
+   ],
+   [
+    "bgb",
+    "723"
+   ]
+  ],
+  "seconds": 0.99
+ },
+ {
+  "id": "a55",
+  "kind": "answerable",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "823"
+   ],
+   [
+    "bgb",
+    "826"
+   ],
+   [
+    "bgb",
+    "228"
+   ],
+   [
+    "bgb",
+    "844"
+   ],
+   [
+    "bgb",
+    "842"
+   ]
+  ],
+  "seconds": 0.57
+ },
+ {
+  "id": "a56",
+  "kind": "answerable",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.59
+ },
+ {
+  "id": "n00",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.59
+ },
+ {
+  "id": "n01",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.59
+ },
+ {
+  "id": "n05",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.6
+ },
+ {
+  "id": "n06",
+  "kind": "near",
+  "style": null,
+  "refused": false,
+  "gold": 0,
+  "found": 0,
+  "context": [
+   [
+    "bgb",
+    "59"
+   ],
+   [
+    "eu_ai_act",
+    "23"
+   ],
+   [
+    "eu_ai_act",
+    "49"
+   ],
+   [
+    "eu_ai_act",
+    "Annex VIII"
+   ],
+   [
+    "gdpr",
+    "42"
+   ]
+  ],
+  "seconds": 0.61
+ },
+ {
+  "id": "n10",
+  "kind": "near",
+  "style": null,
+  "refused": false,
+  "gold": 0,
+  "found": 0,
+  "context": [
+   [
+    "bgb",
+    "505b"
+   ],
+   [
+    "bgb",
+    "491a"
+   ],
+   [
+    "bgb",
+    "492"
+   ],
+   [
+    "bgb",
+    "511"
+   ],
+   [
+    "bgb",
+    "505a"
+   ]
+  ],
+  "seconds": 0.96
+ },
+ {
+  "id": "n11",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.98
+ },
+ {
+  "id": "n15",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.82
+ },
+ {
+  "id": "n16",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.59
+ },
+ {
+  "id": "n20",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.6
+ },
+ {
+  "id": "n21",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.72
+ },
+ {
+  "id": "n25",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.59
+ },
+ {
+  "id": "n26",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.65
+ },
+ {
+  "id": "n30",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.59
+ },
+ {
+  "id": "n31",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.68
+ },
+ {
+  "id": "n35",
+  "kind": "near",
+  "style": null,
+  "refused": false,
+  "gold": 0,
+  "found": 0,
+  "context": [
+   [
+    "bgb",
+    "2250"
+   ],
+   [
+    "bgb",
+    "2250"
+   ],
+   [
+    "bgb",
+    "2249"
+   ],
+   [
+    "bgb",
+    "2251"
+   ],
+   [
+    "bgb",
+    "2249"
+   ]
+  ],
+  "seconds": 0.7
+ },
+ {
+  "id": "n36",
+  "kind": "near",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.89
+ },
+ {
+  "id": "f00",
+  "kind": "far",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.58
+ },
+ {
+  "id": "f01",
+  "kind": "far",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.71
+ },
+ {
+  "id": "f05",
+  "kind": "far",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.7
+ },
+ {
+  "id": "f06",
+  "kind": "far",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.74
+ },
+ {
+  "id": "f10",
+  "kind": "far",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.58
+ },
+ {
+  "id": "f11",
+  "kind": "far",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.62
+ },
+ {
+  "id": "f15",
+  "kind": "far",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.67
+ },
+ {
+  "id": "f16",
+  "kind": "far",
+  "style": null,
+  "refused": true,
+  "gold": 0,
+  "found": 0,
+  "context": [],
+  "seconds": 0.56
+ },
+ {
+  "id": "m-t00",
+  "kind": "multipart",
+  "style": "two_sentences",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "33"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "bgb",
+    "676b"
+   ],
+   [
+    "bgb",
+    "445b"
+   ]
+  ],
+  "seconds": 1.05
+ },
+ {
+  "id": "m-t01",
+  "kind": "multipart",
+  "style": "also",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.98
+ },
+ {
+  "id": "m-t02",
+  "kind": "multipart",
+  "style": "joined",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "357a"
+   ],
+   [
+    "bgb",
+    "355"
+   ],
+   [
+    "bgb",
+    "327q"
+   ],
+   [
+    "bgb",
+    "357"
+   ],
+   [
+    "bgb",
+    "357"
+   ]
+  ],
+  "seconds": 0.69
+ },
+ {
+  "id": "m-t03",
+  "kind": "multipart",
+  "style": "two_sentences",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "35"
+   ]
+  ],
+  "seconds": 0.63
+ },
+ {
+  "id": "m-t04",
+  "kind": "multipart",
+  "style": "also",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.61
+ },
+ {
+  "id": "m-t05",
+  "kind": "multipart",
+  "style": "joined",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "314"
+   ],
+   [
+    "bgb",
+    "648a"
+   ],
+   [
+    "bgb",
+    "626"
+   ],
+   [
+    "bgb",
+    "327q"
+   ],
+   [
+    "bgb",
+    "723"
+   ]
+  ],
+  "seconds": 0.71
+ },
+ {
+  "id": "m-t06",
+  "kind": "multipart",
+  "style": "two_sentences",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.72
+ },
+ {
+  "id": "m-t07",
+  "kind": "multipart",
+  "style": "also",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "45"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "45"
+   ]
+  ],
+  "seconds": 0.62
+ },
+ {
+  "id": "m-t08",
+  "kind": "multipart",
+  "style": "joined",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.61
+ },
+ {
+  "id": "m-t09",
+  "kind": "multipart",
+  "style": "two_sentences",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    "14"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    "14"
+   ],
+   [
+    "eu_ai_act",
+    "27"
+   ],
+   [
+    "eu_ai_act",
+    "26"
+   ]
+  ],
+  "seconds": 0.63
+ },
+ {
+  "id": "m-t10",
+  "kind": "multipart",
+  "style": "also",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.64
+ },
+ {
+  "id": "m-t11",
+  "kind": "multipart",
+  "style": "joined",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    "20"
+   ],
+   [
+    "eu_ai_act",
+    "26"
+   ],
+   [
+    "eu_ai_act",
+    "25"
+   ],
+   [
+    "eu_ai_act",
+    "26"
+   ],
+   [
+    "eu_ai_act",
+    "26"
+   ]
+  ],
+  "seconds": 0.77
+ },
+ {
+  "id": "m-t12",
+  "kind": "multipart",
+  "style": "two_sentences",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "439"
+   ],
+   [
+    "bgb",
+    "437"
+   ],
+   [
+    "bgb",
+    "445a"
+   ],
+   [
+    "bgb",
+    "457"
+   ],
+   [
+    "gdpr",
+    null
+   ]
+  ],
+  "seconds": 0.78
+ },
+ {
+  "id": "m-t13",
+  "kind": "multipart",
+  "style": "also",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 1.09
+ },
+ {
+  "id": "m-t14",
+  "kind": "multipart",
+  "style": "joined",
+  "refused": false,
+  "gold": 2,
+  "found": 2,
+  "context": [
+   [
+    "bgb",
+    "307"
+   ],
+   [
+    "bgb",
+    "308"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "35"
+   ]
+  ],
+  "seconds": 0.76
+ },
+ {
+  "id": "m-t15",
+  "kind": "multipart",
+  "style": "two_sentences",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "355"
+   ],
+   [
+    "bgb",
+    "356e"
+   ],
+   [
+    "bgb",
+    "357a"
+   ],
+   [
+    "bgb",
+    "356d"
+   ],
+   [
+    "bgb",
+    "356c"
+   ]
+  ],
+  "seconds": 0.68
+ },
+ {
+  "id": "m-t16",
+  "kind": "multipart",
+  "style": "also",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.61
+ },
+ {
+  "id": "m-t17",
+  "kind": "multipart",
+  "style": "joined",
+  "refused": false,
+  "gold": 2,
+  "found": 2,
+  "context": [
+   [
+    "bgb",
+    "145"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "9"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "gdpr",
+    "9"
+   ]
+  ],
+  "seconds": 0.58
+ },
+ {
+  "id": "m-t18",
+  "kind": "multipart",
+  "style": "two_sentences",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "314"
+   ],
+   [
+    "bgb",
+    "648a"
+   ],
+   [
+    "bgb",
+    "314"
+   ],
+   [
+    "bgb",
+    "626"
+   ],
+   [
+    "bgb",
+    "543"
+   ]
+  ],
+  "seconds": 0.69
+ },
+ {
+  "id": "m-t19",
+  "kind": "multipart",
+  "style": "also",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.75
+ },
+ {
+  "id": "m-t20",
+  "kind": "multipart",
+  "style": "joined",
+  "refused": false,
+  "gold": 2,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    "14"
+   ],
+   [
+    "eu_ai_act",
+    "14"
+   ],
+   [
+    "eu_ai_act",
+    "26"
+   ],
+   [
+    "eu_ai_act",
+    "46"
+   ]
+  ],
+  "seconds": 0.72
+ },
+ {
+  "id": "m-t21",
+  "kind": "multipart",
+  "style": "two_sentences",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.7
+ },
+ {
+  "id": "m-t22",
+  "kind": "multipart",
+  "style": "also",
+  "refused": false,
+  "gold": 2,
+  "found": 0,
+  "context": [
+   [
+    "bgb",
+    "831"
+   ],
+   [
+    "eu_ai_act",
+    "27"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    null
+   ]
+  ],
+  "seconds": 0.74
+ },
+ {
+  "id": "m-t23",
+  "kind": "multipart",
+  "style": "joined",
+  "refused": true,
+  "gold": 2,
+  "found": 0,
+  "context": [],
+  "seconds": 0.78
+ },
+ {
+  "id": "h-t00",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "33"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ]
+  ],
+  "seconds": 1.01
+ },
+ {
+  "id": "h-t01",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "33"
+   ],
+   [
+    "gdpr",
+    "34"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "bgb",
+    "327q"
+   ]
+  ],
+  "seconds": 1.0
+ },
+ {
+  "id": "h-t02",
+  "kind": "half",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.63
+ },
+ {
+  "id": "h-t03",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "35"
+   ],
+   [
+    "gdpr",
+    null
+   ]
+  ],
+  "seconds": 0.65
+ },
+ {
+  "id": "h-t04",
+  "kind": "half",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.64
+ },
+ {
+  "id": "h-t05",
+  "kind": "half",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.75
+ },
+ {
+  "id": "h-t06",
+  "kind": "half",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 1.0
+ },
+ {
+  "id": "h-t07",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "45"
+   ],
+   [
+    "gdpr",
+    null
+   ],
+   [
+    "gdpr",
+    "45"
+   ]
+  ],
+  "seconds": 0.6
+ },
+ {
+  "id": "h-t08",
+  "kind": "half",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.75
+ },
+ {
+  "id": "h-t09",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    "14"
+   ],
+   [
+    "eu_ai_act",
+    "47"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    null
+   ]
+  ],
+  "seconds": 0.62
+ },
+ {
+  "id": "h-t10",
+  "kind": "half",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.61
+ },
+ {
+  "id": "h-t11",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "eu_ai_act",
+    "20"
+   ],
+   [
+    "eu_ai_act",
+    "25"
+   ],
+   [
+    "eu_ai_act",
+    null
+   ],
+   [
+    "eu_ai_act",
+    "24"
+   ],
+   [
+    "eu_ai_act",
+    "26"
+   ]
+  ],
+  "seconds": 0.63
+ },
+ {
+  "id": "h-t12",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "439"
+   ],
+   [
+    "bgb",
+    "437"
+   ],
+   [
+    "bgb",
+    "477"
+   ],
+   [
+    "bgb",
+    "475"
+   ],
+   [
+    "bgb",
+    "327i"
+   ]
+  ],
+  "seconds": 0.58
+ },
+ {
+  "id": "h-t13",
+  "kind": "half",
+  "style": null,
+  "refused": true,
+  "gold": 1,
+  "found": 0,
+  "context": [],
+  "seconds": 0.63
+ },
+ {
+  "id": "h-t14",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "307"
+   ],
+   [
+    "bgb",
+    "308"
+   ],
+   [
+    "bgb",
+    "2249"
+   ],
+   [
+    "bgb",
+    "139"
+   ],
+   [
+    "bgb",
+    "309"
+   ]
+  ],
+  "seconds": 0.62
+ },
+ {
+  "id": "h-t15",
+  "kind": "half",
+  "style": null,
+  "refused": false,
+  "gold": 1,
+  "found": 1,
+  "context": [
+   [
+    "bgb",
+    "355"
+   ],
+   [
+    "bgb",
+    "356b"
+   ],
+   [
+    "bgb",
+    "356e"
+   ],
+   [
+    "bgb",
+    "357a"
+   ],
+   [
+    "bgb",
+    "356d"
+   ]
+  ],
+  "seconds": 0.61
+ }
+]

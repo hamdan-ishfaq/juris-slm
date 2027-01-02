@@ -1,0 +1,220 @@
+{"id": "a00", "kind": "answerable", "split": "tune", "question": "How quickly does a company have to tell the regulator after a personal data breach?", "gold": [["gdpr", "33"]]}
+{"id": "a01", "kind": "answerable", "split": "tune", "question": "When must the people affected by a data leak be told about it themselves?", "gold": [["gdpr", "34"]]}
+{"id": "a02", "kind": "answerable", "split": "heldout", "question": "Can someone demand that a business delete the information it holds about them?", "gold": [["gdpr", "17"]]}
+{"id": "a03", "kind": "answerable", "split": "heldout", "question": "Is a customer entitled to take their data in a machine-readable form to another provider?", "gold": [["gdpr", "20"]]}
+{"id": "a04", "kind": "answerable", "split": "heldout", "question": "What can a person ask to see about how their own data is being used?", "gold": [["gdpr", "15"]]}
+{"id": "a05", "kind": "answerable", "split": "tune", "question": "Which organisations are obliged to appoint a data protection officer?", "gold": [["gdpr", "37"]]}
+{"id": "a06", "kind": "answerable", "split": "tune", "question": "When is an impact assessment needed before starting to process personal data?", "gold": [["gdpr", "35"]]}
+{"id": "a07", "kind": "answerable", "split": "heldout", "question": "What written log of its processing activities does a controller have to keep?", "gold": [["gdpr", "30"]]}
+{"id": "a08", "kind": "answerable", "split": "heldout", "question": "What must the contract with a vendor that processes data for us contain?", "gold": [["gdpr", "28"]]}
+{"id": "a09", "kind": "answerable", "split": "heldout", "question": "From what age can a child agree to an online service without a parent?", "gold": [["gdpr", "8"]]}
+{"id": "a10", "kind": "answerable", "split": "tune", "question": "Are people protected against decisions made purely by an algorithm?", "gold": [["gdpr", "22"]]}
+{"id": "a11", "kind": "answerable", "split": "tune", "question": "What happens when two companies decide together why and how data is processed?", "gold": [["gdpr", "26"]]}
+{"id": "a12", "kind": "answerable", "split": "heldout", "question": "How large can the administrative fines for breaking data protection rules be?", "gold": [["gdpr", "83"]]}
+{"id": "a13", "kind": "answerable", "split": "heldout", "question": "Can an individual claim money for harm caused by unlawful data processing?", "gold": [["gdpr", "82"]]}
+{"id": "a14", "kind": "answerable", "split": "heldout", "question": "Where can somebody complain if they think their data is being mishandled?", "gold": [["gdpr", "77"]]}
+{"id": "a15", "kind": "answerable", "split": "tune", "question": "Under what conditions may health or biometric information be processed?", "gold": [["gdpr", "9"]]}
+{"id": "a16", "kind": "answerable", "split": "tune", "question": "When can data be sent to a foreign country that the Commission has found adequate?", "gold": [["gdpr", "45"]]}
+{"id": "a17", "kind": "answerable", "split": "heldout", "question": "May a person refuse to receive direct marketing that uses their details?", "gold": [["gdpr", "21"]]}
+{"id": "a18", "kind": "answerable", "split": "heldout", "question": "What does it mean to build privacy into a system from the start?", "gold": [["gdpr", "25"]]}
+{"id": "a19", "kind": "answerable", "split": "heldout", "question": "How can a person take back permission they earlier gave for processing?", "gold": [["gdpr", "7"]]}
+{"id": "a20", "kind": "answerable", "split": "tune", "question": "Which uses of artificial intelligence are banned outright?", "gold": [["eu_ai_act", "5"]]}
+{"id": "a21", "kind": "answerable", "split": "tune", "question": "What human oversight must a high-risk AI system allow for?", "gold": [["eu_ai_act", "14"]]}
+{"id": "a22", "kind": "answerable", "split": "heldout", "question": "What risk management process is required for high-risk AI systems?", "gold": [["eu_ai_act", "9"]]}
+{"id": "a23", "kind": "answerable", "split": "heldout", "question": "What quality requirements apply to the training data of high-risk AI?", "gold": [["eu_ai_act", "10"]]}
+{"id": "a24", "kind": "answerable", "split": "heldout", "question": "Do people have to be told that they are talking to a chatbot?", "gold": [["eu_ai_act", "50"]]}
+{"id": "a25", "kind": "answerable", "split": "tune", "question": "What penalties can be imposed for violating the rules on artificial intelligence?", "gold": [["eu_ai_act", "99"]]}
+{"id": "a26", "kind": "answerable", "split": "tune", "question": "What duties does a business have when it deploys a high-risk AI system made by someone else?", "gold": [["eu_ai_act", "26"]]}
+{"id": "a27", "kind": "answerable", "split": "heldout", "question": "What must providers of general-purpose AI models document and publish?", "gold": [["eu_ai_act", "53"]]}
+{"id": "a28", "kind": "answerable", "split": "heldout", "question": "What are the basic duties of the seller and the buyer in a sale?", "gold": [["bgb", "433"]]}
+{"id": "a29", "kind": "answerable", "split": "heldout", "question": "When is a purchased item considered to have a material defect?", "gold": [["bgb", "434"]]}
+{"id": "a30", "kind": "answerable", "split": "tune", "question": "What remedies does a buyer have if the goods turn out to be faulty?", "gold": [["bgb", "437"]]}
+{"id": "a31", "kind": "answerable", "split": "tune", "question": "How long does a buyer have to bring claims about defective goods?", "gold": [["bgb", "438"]]}
+{"id": "a32", "kind": "answerable", "split": "heldout", "question": "What is the ordinary limitation period for a civil claim?", "gold": [["bgb", "195"]]}
+{"id": "a33", "kind": "answerable", "split": "heldout", "question": "When is a debtor considered to be in default for paying late?", "gold": [["bgb", "286"]]}
+{"id": "a34", "kind": "answerable", "split": "heldout", "question": "What rate of interest applies to money that is paid late?", "gold": [["bgb", "288"]]}
+{"id": "a35", "kind": "answerable", "split": "tune", "question": "When is a clause in standard terms invalid because it unreasonably disadvantages the other side?", "gold": [["bgb", "307"]]}
+{"id": "a36", "kind": "answerable", "split": "tune", "question": "How long does a consumer have to withdraw from a contract?", "gold": [["bgb", "355"]]}
+{"id": "a37", "kind": "answerable", "split": "heldout", "question": "Which people are legally incapable of entering into contracts?", "gold": [["bgb", "104"]]}
+{"id": "a38", "kind": "answerable", "split": "heldout", "question": "Can I get out of a declaration I made because I was mistaken about what I was saying?", "gold": [["bgb", "119"]]}
+{"id": "a39", "kind": "answerable", "split": "heldout", "question": "What if someone was tricked or threatened into agreeing to something?", "gold": [["bgb", "123"]]}
+{"id": "a40", "kind": "answerable", "split": "tune", "question": "Is an agreement void if it is immoral or exploits someone's weakness?", "gold": [["bgb", "138"]]}
+{"id": "a41", "kind": "answerable", "split": "tune", "question": "Is a person who makes an offer bound by it?", "gold": [["bgb", "145"]]}
+{"id": "a42", "kind": "answerable", "split": "heldout", "question": "What happens to compensation if the injured party was partly to blame?", "gold": [["bgb", "254"]]}
+{"id": "a43", "kind": "answerable", "split": "heldout", "question": "What level of fault is a debtor responsible for?", "gold": [["bgb", "276"]]}
+{"id": "a44", "kind": "answerable", "split": "heldout", "question": "Can a contract be adjusted if the circumstances it was based on change drastically?", "gold": [["bgb", "313"]]}
+{"id": "a45", "kind": "answerable", "split": "tune", "question": "Can a continuing contract be ended immediately for a compelling reason?", "gold": [["bgb", "314"]]}
+{"id": "a46", "kind": "answerable", "split": "tune", "question": "What are the landlord's main obligations under a lease?", "gold": [["bgb", "535"]]}
+{"id": "a47", "kind": "answerable", "split": "heldout", "question": "Can a tenant pay less rent when the flat has a defect?", "gold": [["bgb", "536"]]}
+{"id": "a48", "kind": "answerable", "split": "heldout", "question": "How much may a landlord demand as a security deposit?", "gold": [["bgb", "551"]]}
+{"id": "a49", "kind": "answerable", "split": "heldout", "question": "What notice periods apply to ending an employment relationship?", "gold": [["bgb", "622"]]}
+{"id": "a50", "kind": "answerable", "split": "tune", "question": "Does dismissing an employee have to be done in writing?", "gold": [["bgb", "623"]]}
+{"id": "a51", "kind": "answerable", "split": "tune", "question": "When can an employee be fired without any notice?", "gold": [["bgb", "626"]]}
+{"id": "a52", "kind": "answerable", "split": "heldout", "question": "What does each side owe under a contract to produce a piece of work?", "gold": [["bgb", "631"]]}
+{"id": "a53", "kind": "answerable", "split": "heldout", "question": "What does someone promise when they stand surety for another person's debt?", "gold": [["bgb", "765"]]}
+{"id": "a54", "kind": "answerable", "split": "heldout", "question": "Must someone give back what they received without any legal reason?", "gold": [["bgb", "812"]]}
+{"id": "a55", "kind": "answerable", "split": "tune", "question": "Who has to pay damages for injuring another person's body or property?", "gold": [["bgb", "823"]]}
+{"id": "a56", "kind": "answerable", "split": "tune", "question": "Is the owner of a dog liable if it bites somebody?", "gold": [["bgb", "833"]]}
+{"id": "a57", "kind": "answerable", "split": "heldout", "question": "Can an owner demand their property back from whoever is holding it?", "gold": [["bgb", "985"]]}
+{"id": "a58", "kind": "answerable", "split": "heldout", "question": "How is ownership of a movable object transferred?", "gold": [["bgb", "929"]]}
+{"id": "a59", "kind": "answerable", "split": "heldout", "question": "Can a creditor transfer a claim to someone else by agreement?", "gold": [["bgb", "398"]]}
+{"id": "n00", "kind": "near", "split": "tune", "question": "What is the corporate income tax rate for a limited company?", "gold": []}
+{"id": "n01", "kind": "near", "split": "tune", "question": "How long is a patent protected after filing?", "gold": []}
+{"id": "n02", "kind": "near", "split": "heldout", "question": "What is the penalty for shoplifting?", "gold": []}
+{"id": "n03", "kind": "near", "split": "heldout", "question": "How do I apply for a work visa?", "gold": []}
+{"id": "n04", "kind": "near", "split": "heldout", "question": "What blood alcohol limit applies to drivers?", "gold": []}
+{"id": "n05", "kind": "near", "split": "tune", "question": "How is a public company delisted from the stock exchange?", "gold": []}
+{"id": "n06", "kind": "near", "split": "tune", "question": "What are the rules for registering a trademark in Japan?", "gold": []}
+{"id": "n07", "kind": "near", "split": "heldout", "question": "Which court hears appeals in murder cases?", "gold": []}
+{"id": "n08", "kind": "near", "split": "heldout", "question": "How much is the statutory minimum wage per hour?", "gold": []}
+{"id": "n09", "kind": "near", "split": "heldout", "question": "How many days of paid annual leave is an employee entitled to?", "gold": []}
+{"id": "n10", "kind": "near", "split": "tune", "question": "What does the US Fair Credit Reporting Act require of lenders?", "gold": []}
+{"id": "n11", "kind": "near", "split": "tune", "question": "What is the penalty for insider trading?", "gold": []}
+{"id": "n12", "kind": "near", "split": "heldout", "question": "How is custody of children decided after a divorce in California?", "gold": []}
+{"id": "n13", "kind": "near", "split": "heldout", "question": "What value added tax rate applies to books?", "gold": []}
+{"id": "n14", "kind": "near", "split": "heldout", "question": "How do I file for asylum?", "gold": []}
+{"id": "n15", "kind": "near", "split": "tune", "question": "What are the emission limits for diesel cars?", "gold": []}
+{"id": "n16", "kind": "near", "split": "tune", "question": "When does copyright in a novel expire?", "gold": []}
+{"id": "n17", "kind": "near", "split": "heldout", "question": "What licence is needed to sell alcohol in a restaurant?", "gold": []}
+{"id": "n18", "kind": "near", "split": "heldout", "question": "How is unemployment benefit calculated?", "gold": []}
+{"id": "n19", "kind": "near", "split": "heldout", "question": "What does HIPAA require hospitals to do with patient records?", "gold": []}
+{"id": "n20", "kind": "near", "split": "tune", "question": "What are the capital requirements for opening a bank?", "gold": []}
+{"id": "n21", "kind": "near", "split": "tune", "question": "How does a country leave the European Union?", "gold": []}
+{"id": "n22", "kind": "near", "split": "heldout", "question": "What is the speed limit on a motorway?", "gold": []}
+{"id": "n23", "kind": "near", "split": "heldout", "question": "Which building permits are needed to add a floor to a house?", "gold": []}
+{"id": "n24", "kind": "near", "split": "heldout", "question": "What are the rules on double jeopardy in criminal trials?", "gold": []}
+{"id": "n25", "kind": "near", "split": "tune", "question": "How is a merger between two large companies cleared by competition authorities?", "gold": []}
+{"id": "n26", "kind": "near", "split": "tune", "question": "What must a food label say about allergens?", "gold": []}
+{"id": "n27", "kind": "near", "split": "heldout", "question": "How long can the police detain a suspect without charge?", "gold": []}
+{"id": "n28", "kind": "near", "split": "heldout", "question": "What is the procedure for impeaching a president?", "gold": []}
+{"id": "n29", "kind": "near", "split": "heldout", "question": "Which drones may be flown over a city without a permit?", "gold": []}
+{"id": "n30", "kind": "near", "split": "tune", "question": "How are cryptocurrency gains taxed?", "gold": []}
+{"id": "n31", "kind": "near", "split": "tune", "question": "What are the requirements to become a notary public in Texas?", "gold": []}
+{"id": "n32", "kind": "near", "split": "heldout", "question": "What is the penalty for tax evasion?", "gold": []}
+{"id": "n33", "kind": "near", "split": "heldout", "question": "How is parental leave pay calculated?", "gold": []}
+{"id": "n34", "kind": "near", "split": "heldout", "question": "What rules govern the extradition of a suspect to another country?", "gold": []}
+{"id": "n35", "kind": "near", "split": "tune", "question": "When is a will valid if it has only one witness?", "gold": []}
+{"id": "n36", "kind": "near", "split": "tune", "question": "What are the quotas for fishing in the North Sea?", "gold": []}
+{"id": "n37", "kind": "near", "split": "heldout", "question": "How are rail passengers compensated for a delayed train?", "gold": []}
+{"id": "n38", "kind": "near", "split": "heldout", "question": "What safety standards must children's toys meet?", "gold": []}
+{"id": "n39", "kind": "near", "split": "heldout", "question": "How do I appeal a parking ticket?", "gold": []}
+{"id": "f00", "kind": "far", "split": "tune", "question": "How do I bake a sourdough loaf?", "gold": []}
+{"id": "f01", "kind": "far", "split": "tune", "question": "What is the capital of Australia?", "gold": []}
+{"id": "f02", "kind": "far", "split": "heldout", "question": "Who won the football world cup in 1998?", "gold": []}
+{"id": "f03", "kind": "far", "split": "heldout", "question": "How can I improve my sleep quality?", "gold": []}
+{"id": "f04", "kind": "far", "split": "heldout", "question": "What is the best way to learn the piano?", "gold": []}
+{"id": "f05", "kind": "far", "split": "tune", "question": "How does a jet engine produce thrust?", "gold": []}
+{"id": "f06", "kind": "far", "split": "tune", "question": "Which planets in the solar system have rings?", "gold": []}
+{"id": "f07", "kind": "far", "split": "heldout", "question": "How do I fix a leaking kitchen tap?", "gold": []}
+{"id": "f08", "kind": "far", "split": "heldout", "question": "What should I pack for a week of hiking?", "gold": []}
+{"id": "f09", "kind": "far", "split": "heldout", "question": "How is chocolate made from cocoa beans?", "gold": []}
+{"id": "f10", "kind": "far", "split": "tune", "question": "Why is the sky blue in the daytime?", "gold": []}
+{"id": "f11", "kind": "far", "split": "tune", "question": "How often should a cat be vaccinated?", "gold": []}
+{"id": "f12", "kind": "far", "split": "heldout", "question": "What is a good recipe for tomato soup?", "gold": []}
+{"id": "f13", "kind": "far", "split": "heldout", "question": "How do vaccines train the immune system?", "gold": []}
+{"id": "f14", "kind": "far", "split": "heldout", "question": "What causes the tides in the ocean?", "gold": []}
+{"id": "f15", "kind": "far", "split": "tune", "question": "How do I reset the password on my home router?", "gold": []}
+{"id": "f16", "kind": "far", "split": "tune", "question": "Which exercises strengthen the lower back?", "gold": []}
+{"id": "f17", "kind": "far", "split": "heldout", "question": "How long does it take to fly to Tokyo?", "gold": []}
+{"id": "f18", "kind": "far", "split": "heldout", "question": "What is the difference between a violin and a viola?", "gold": []}
+{"id": "f19", "kind": "far", "split": "heldout", "question": "How can I keep basil alive on a windowsill?", "gold": []}
+{"id": "m-t00", "kind": "multipart", "style": "two_sentences", "split": "tune", "question": "How quickly does a company have to tell the regulator after a personal data breach? How long does a buyer have to bring claims about defective goods?", "gold": [["gdpr", "33"], ["bgb", "438"]]}
+{"id": "m-t01", "kind": "multipart", "style": "also", "split": "tune", "question": "When must the people affected by a data leak be told about it themselves? Also, when is a clause in standard terms invalid because it unreasonably disadvantages the other side?", "gold": [["gdpr", "34"], ["bgb", "307"]]}
+{"id": "m-t02", "kind": "multipart", "style": "joined", "split": "tune", "question": "Which organisations are obliged to appoint a data protection officer, and how long does a consumer have to withdraw from a contract?", "gold": [["gdpr", "37"], ["bgb", "355"]]}
+{"id": "m-t03", "kind": "multipart", "style": "two_sentences", "split": "tune", "question": "When is an impact assessment needed before starting to process personal data? Is an agreement void if it is immoral or exploits someone's weakness?", "gold": [["gdpr", "35"], ["bgb", "138"]]}
+{"id": "m-t04", "kind": "multipart", "style": "also", "split": "tune", "question": "Are people protected against decisions made purely by an algorithm? Also, is a person who makes an offer bound by it?", "gold": [["gdpr", "22"], ["bgb", "145"]]}
+{"id": "m-t05", "kind": "multipart", "style": "joined", "split": "tune", "question": "What happens when two companies decide together why and how data is processed, and can a continuing contract be ended immediately for a compelling reason?", "gold": [["gdpr", "26"], ["bgb", "314"]]}
+{"id": "m-t06", "kind": "multipart", "style": "two_sentences", "split": "tune", "question": "Under what conditions may health or biometric information be processed? What are the landlord's main obligations under a lease?", "gold": [["gdpr", "9"], ["bgb", "535"]]}
+{"id": "m-t07", "kind": "multipart", "style": "also", "split": "tune", "question": "When can data be sent to a foreign country that the Commission has found adequate? Also, does dismissing an employee have to be done in writing?", "gold": [["gdpr", "45"], ["bgb", "623"]]}
+{"id": "m-t08", "kind": "multipart", "style": "joined", "split": "tune", "question": "Which uses of artificial intelligence are banned outright, and when can an employee be fired without any notice?", "gold": [["eu_ai_act", "5"], ["bgb", "626"]]}
+{"id": "m-t09", "kind": "multipart", "style": "two_sentences", "split": "tune", "question": "What human oversight must a high-risk AI system allow for? Who has to pay damages for injuring another person's body or property?", "gold": [["eu_ai_act", "14"], ["bgb", "823"]]}
+{"id": "m-t10", "kind": "multipart", "style": "also", "split": "tune", "question": "What penalties can be imposed for violating the rules on artificial intelligence? Also, is the owner of a dog liable if it bites somebody?", "gold": [["eu_ai_act", "99"], ["bgb", "833"]]}
+{"id": "m-t11", "kind": "multipart", "style": "joined", "split": "tune", "question": "What duties does a business have when it deploys a high-risk AI system made by someone else, and how quickly does a company have to tell the regulator after a personal data breach?", "gold": [["eu_ai_act", "26"], ["gdpr", "33"]]}
+{"id": "m-t12", "kind": "multipart", "style": "two_sentences", "split": "tune", "question": "What remedies does a buyer have if the goods turn out to be faulty? When must the people affected by a data leak be told about it themselves?", "gold": [["bgb", "437"], ["gdpr", "34"]]}
+{"id": "m-t13", "kind": "multipart", "style": "also", "split": "tune", "question": "How long does a buyer have to bring claims about defective goods? Also, which organisations are obliged to appoint a data protection officer?", "gold": [["bgb", "438"], ["gdpr", "37"]]}
+{"id": "m-t14", "kind": "multipart", "style": "joined", "split": "tune", "question": "When is a clause in standard terms invalid because it unreasonably disadvantages the other side, and when is an impact assessment needed before starting to process personal data?", "gold": [["bgb", "307"], ["gdpr", "35"]]}
+{"id": "m-t15", "kind": "multipart", "style": "two_sentences", "split": "tune", "question": "How long does a consumer have to withdraw from a contract? Are people protected against decisions made purely by an algorithm?", "gold": [["bgb", "355"], ["gdpr", "22"]]}
+{"id": "m-t16", "kind": "multipart", "style": "also", "split": "tune", "question": "Is an agreement void if it is immoral or exploits someone's weakness? Also, what happens when two companies decide together why and how data is processed?", "gold": [["bgb", "138"], ["gdpr", "26"]]}
+{"id": "m-t17", "kind": "multipart", "style": "joined", "split": "tune", "question": "Is a person who makes an offer bound by it, and under what conditions may health or biometric information be processed?", "gold": [["bgb", "145"], ["gdpr", "9"]]}
+{"id": "m-t18", "kind": "multipart", "style": "two_sentences", "split": "tune", "question": "Can a continuing contract be ended immediately for a compelling reason? When can data be sent to a foreign country that the Commission has found adequate?", "gold": [["bgb", "314"], ["gdpr", "45"]]}
+{"id": "m-t19", "kind": "multipart", "style": "also", "split": "tune", "question": "What are the landlord's main obligations under a lease? Also, which uses of artificial intelligence are banned outright?", "gold": [["bgb", "535"], ["eu_ai_act", "5"]]}
+{"id": "m-t20", "kind": "multipart", "style": "joined", "split": "tune", "question": "Does dismissing an employee have to be done in writing, and what human oversight must a high-risk AI system allow for?", "gold": [["bgb", "623"], ["eu_ai_act", "14"]]}
+{"id": "m-t21", "kind": "multipart", "style": "two_sentences", "split": "tune", "question": "When can an employee be fired without any notice? What penalties can be imposed for violating the rules on artificial intelligence?", "gold": [["bgb", "626"], ["eu_ai_act", "99"]]}
+{"id": "m-t22", "kind": "multipart", "style": "also", "split": "tune", "question": "Who has to pay damages for injuring another person's body or property? Also, what duties does a business have when it deploys a high-risk AI system made by someone else?", "gold": [["bgb", "823"], ["eu_ai_act", "26"]]}
+{"id": "m-t23", "kind": "multipart", "style": "joined", "split": "tune", "question": "Is the owner of a dog liable if it bites somebody, and what remedies does a buyer have if the goods turn out to be faulty?", "gold": [["bgb", "833"], ["bgb", "437"]]}
+{"id": "m-h00", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "Can someone demand that a business delete the information it holds about them? When is a debtor considered to be in default for paying late?", "gold": [["gdpr", "17"], ["bgb", "286"]]}
+{"id": "m-h01", "kind": "multipart", "style": "also", "split": "heldout", "question": "Is a customer entitled to take their data in a machine-readable form to another provider? Also, what rate of interest applies to money that is paid late?", "gold": [["gdpr", "20"], ["bgb", "288"]]}
+{"id": "m-h02", "kind": "multipart", "style": "joined", "split": "heldout", "question": "What can a person ask to see about how their own data is being used, and which people are legally incapable of entering into contracts?", "gold": [["gdpr", "15"], ["bgb", "104"]]}
+{"id": "m-h03", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "What written log of its processing activities does a controller have to keep? Can I get out of a declaration I made because I was mistaken about what I was saying?", "gold": [["gdpr", "30"], ["bgb", "119"]]}
+{"id": "m-h04", "kind": "multipart", "style": "also", "split": "heldout", "question": "What must the contract with a vendor that processes data for us contain? Also, what if someone was tricked or threatened into agreeing to something?", "gold": [["gdpr", "28"], ["bgb", "123"]]}
+{"id": "m-h05", "kind": "multipart", "style": "joined", "split": "heldout", "question": "From what age can a child agree to an online service without a parent, and what happens to compensation if the injured party was partly to blame?", "gold": [["gdpr", "8"], ["bgb", "254"]]}
+{"id": "m-h06", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "How large can the administrative fines for breaking data protection rules be? What level of fault is a debtor responsible for?", "gold": [["gdpr", "83"], ["bgb", "276"]]}
+{"id": "m-h07", "kind": "multipart", "style": "also", "split": "heldout", "question": "Can an individual claim money for harm caused by unlawful data processing? Also, can a contract be adjusted if the circumstances it was based on change drastically?", "gold": [["gdpr", "82"], ["bgb", "313"]]}
+{"id": "m-h08", "kind": "multipart", "style": "joined", "split": "heldout", "question": "Where can somebody complain if they think their data is being mishandled, and can a tenant pay less rent when the flat has a defect?", "gold": [["gdpr", "77"], ["bgb", "536"]]}
+{"id": "m-h09", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "May a person refuse to receive direct marketing that uses their details? How much may a landlord demand as a security deposit?", "gold": [["gdpr", "21"], ["bgb", "551"]]}
+{"id": "m-h10", "kind": "multipart", "style": "also", "split": "heldout", "question": "What does it mean to build privacy into a system from the start? Also, what notice periods apply to ending an employment relationship?", "gold": [["gdpr", "25"], ["bgb", "622"]]}
+{"id": "m-h11", "kind": "multipart", "style": "joined", "split": "heldout", "question": "How can a person take back permission they earlier gave for processing, and what does each side owe under a contract to produce a piece of work?", "gold": [["gdpr", "7"], ["bgb", "631"]]}
+{"id": "m-h12", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "What risk management process is required for high-risk AI systems? What does someone promise when they stand surety for another person's debt?", "gold": [["eu_ai_act", "9"], ["bgb", "765"]]}
+{"id": "m-h13", "kind": "multipart", "style": "also", "split": "heldout", "question": "What quality requirements apply to the training data of high-risk AI? Also, must someone give back what they received without any legal reason?", "gold": [["eu_ai_act", "10"], ["bgb", "812"]]}
+{"id": "m-h14", "kind": "multipart", "style": "joined", "split": "heldout", "question": "Do people have to be told that they are talking to a chatbot, and can an owner demand their property back from whoever is holding it?", "gold": [["eu_ai_act", "50"], ["bgb", "985"]]}
+{"id": "m-h15", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "What must providers of general-purpose AI models document and publish? How is ownership of a movable object transferred?", "gold": [["eu_ai_act", "53"], ["bgb", "929"]]}
+{"id": "m-h16", "kind": "multipart", "style": "also", "split": "heldout", "question": "What are the basic duties of the seller and the buyer in a sale? Also, can a creditor transfer a claim to someone else by agreement?", "gold": [["bgb", "433"], ["bgb", "398"]]}
+{"id": "m-h17", "kind": "multipart", "style": "joined", "split": "heldout", "question": "When is a purchased item considered to have a material defect, and can someone demand that a business delete the information it holds about them?", "gold": [["bgb", "434"], ["gdpr", "17"]]}
+{"id": "m-h18", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "What is the ordinary limitation period for a civil claim? Is a customer entitled to take their data in a machine-readable form to another provider?", "gold": [["bgb", "195"], ["gdpr", "20"]]}
+{"id": "m-h19", "kind": "multipart", "style": "also", "split": "heldout", "question": "When is a debtor considered to be in default for paying late? Also, what can a person ask to see about how their own data is being used?", "gold": [["bgb", "286"], ["gdpr", "15"]]}
+{"id": "m-h20", "kind": "multipart", "style": "joined", "split": "heldout", "question": "What rate of interest applies to money that is paid late, and what written log of its processing activities does a controller have to keep?", "gold": [["bgb", "288"], ["gdpr", "30"]]}
+{"id": "m-h21", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "Which people are legally incapable of entering into contracts? What must the contract with a vendor that processes data for us contain?", "gold": [["bgb", "104"], ["gdpr", "28"]]}
+{"id": "m-h22", "kind": "multipart", "style": "also", "split": "heldout", "question": "Can I get out of a declaration I made because I was mistaken about what I was saying? Also, from what age can a child agree to an online service without a parent?", "gold": [["bgb", "119"], ["gdpr", "8"]]}
+{"id": "m-h23", "kind": "multipart", "style": "joined", "split": "heldout", "question": "What if someone was tricked or threatened into agreeing to something, and how large can the administrative fines for breaking data protection rules be?", "gold": [["bgb", "123"], ["gdpr", "83"]]}
+{"id": "m-h24", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "What happens to compensation if the injured party was partly to blame? Can an individual claim money for harm caused by unlawful data processing?", "gold": [["bgb", "254"], ["gdpr", "82"]]}
+{"id": "m-h25", "kind": "multipart", "style": "also", "split": "heldout", "question": "What level of fault is a debtor responsible for? Also, where can somebody complain if they think their data is being mishandled?", "gold": [["bgb", "276"], ["gdpr", "77"]]}
+{"id": "m-h26", "kind": "multipart", "style": "joined", "split": "heldout", "question": "Can a contract be adjusted if the circumstances it was based on change drastically, and may a person refuse to receive direct marketing that uses their details?", "gold": [["bgb", "313"], ["gdpr", "21"]]}
+{"id": "m-h27", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "Can a tenant pay less rent when the flat has a defect? What does it mean to build privacy into a system from the start?", "gold": [["bgb", "536"], ["gdpr", "25"]]}
+{"id": "m-h28", "kind": "multipart", "style": "also", "split": "heldout", "question": "How much may a landlord demand as a security deposit? Also, how can a person take back permission they earlier gave for processing?", "gold": [["bgb", "551"], ["gdpr", "7"]]}
+{"id": "m-h29", "kind": "multipart", "style": "joined", "split": "heldout", "question": "What notice periods apply to ending an employment relationship, and what risk management process is required for high-risk AI systems?", "gold": [["bgb", "622"], ["eu_ai_act", "9"]]}
+{"id": "m-h30", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "What does each side owe under a contract to produce a piece of work? What quality requirements apply to the training data of high-risk AI?", "gold": [["bgb", "631"], ["eu_ai_act", "10"]]}
+{"id": "m-h31", "kind": "multipart", "style": "also", "split": "heldout", "question": "What does someone promise when they stand surety for another person's debt? Also, do people have to be told that they are talking to a chatbot?", "gold": [["bgb", "765"], ["eu_ai_act", "50"]]}
+{"id": "m-h32", "kind": "multipart", "style": "joined", "split": "heldout", "question": "Must someone give back what they received without any legal reason, and what must providers of general-purpose AI models document and publish?", "gold": [["bgb", "812"], ["eu_ai_act", "53"]]}
+{"id": "m-h33", "kind": "multipart", "style": "two_sentences", "split": "heldout", "question": "Can an owner demand their property back from whoever is holding it? What are the basic duties of the seller and the buyer in a sale?", "gold": [["bgb", "985"], ["bgb", "433"]]}
+{"id": "m-h34", "kind": "multipart", "style": "also", "split": "heldout", "question": "How is ownership of a movable object transferred? Also, when is a purchased item considered to have a material defect?", "gold": [["bgb", "929"], ["bgb", "434"]]}
+{"id": "m-h35", "kind": "multipart", "style": "joined", "split": "heldout", "question": "Can a creditor transfer a claim to someone else by agreement, and what is the ordinary limitation period for a civil claim?", "gold": [["bgb", "398"], ["bgb", "195"]]}
+{"id": "h-t00", "kind": "half", "split": "tune", "question": "How quickly does a company have to tell the regulator after a personal data breach? What is the corporate income tax rate for a limited company?", "gold": [["gdpr", "33"]]}
+{"id": "h-t01", "kind": "half", "split": "tune", "question": "How long is a patent protected after filing? When must the people affected by a data leak be told about it themselves?", "gold": [["gdpr", "34"]]}
+{"id": "h-t02", "kind": "half", "split": "tune", "question": "Which organisations are obliged to appoint a data protection officer? How is a public company delisted from the stock exchange?", "gold": [["gdpr", "37"]]}
+{"id": "h-t03", "kind": "half", "split": "tune", "question": "What are the rules for registering a trademark in Japan? When is an impact assessment needed before starting to process personal data?", "gold": [["gdpr", "35"]]}
+{"id": "h-t04", "kind": "half", "split": "tune", "question": "Are people protected against decisions made purely by an algorithm? What does the US Fair Credit Reporting Act require of lenders?", "gold": [["gdpr", "22"]]}
+{"id": "h-t05", "kind": "half", "split": "tune", "question": "What is the penalty for insider trading? What happens when two companies decide together why and how data is processed?", "gold": [["gdpr", "26"]]}
+{"id": "h-t06", "kind": "half", "split": "tune", "question": "Under what conditions may health or biometric information be processed? What are the emission limits for diesel cars?", "gold": [["gdpr", "9"]]}
+{"id": "h-t07", "kind": "half", "split": "tune", "question": "When does copyright in a novel expire? When can data be sent to a foreign country that the Commission has found adequate?", "gold": [["gdpr", "45"]]}
+{"id": "h-t08", "kind": "half", "split": "tune", "question": "Which uses of artificial intelligence are banned outright? What are the capital requirements for opening a bank?", "gold": [["eu_ai_act", "5"]]}
+{"id": "h-t09", "kind": "half", "split": "tune", "question": "How does a country leave the European Union? What human oversight must a high-risk AI system allow for?", "gold": [["eu_ai_act", "14"]]}
+{"id": "h-t10", "kind": "half", "split": "tune", "question": "What penalties can be imposed for violating the rules on artificial intelligence? How is a merger between two large companies cleared by competition authorities?", "gold": [["eu_ai_act", "99"]]}
+{"id": "h-t11", "kind": "half", "split": "tune", "question": "What must a food label say about allergens? What duties does a business have when it deploys a high-risk AI system made by someone else?", "gold": [["eu_ai_act", "26"]]}
+{"id": "h-t12", "kind": "half", "split": "tune", "question": "What remedies does a buyer have if the goods turn out to be faulty? How are cryptocurrency gains taxed?", "gold": [["bgb", "437"]]}
+{"id": "h-t13", "kind": "half", "split": "tune", "question": "What are the requirements to become a notary public in Texas? How long does a buyer have to bring claims about defective goods?", "gold": [["bgb", "438"]]}
+{"id": "h-t14", "kind": "half", "split": "tune", "question": "When is a clause in standard terms invalid because it unreasonably disadvantages the other side? When is a will valid if it has only one witness?", "gold": [["bgb", "307"]]}
+{"id": "h-t15", "kind": "half", "split": "tune", "question": "What are the quotas for fishing in the North Sea? How long does a consumer have to withdraw from a contract?", "gold": [["bgb", "355"]]}
+{"id": "h-h00", "kind": "half", "split": "heldout", "question": "Can someone demand that a business delete the information it holds about them? What is the penalty for shoplifting?", "gold": [["gdpr", "17"]]}
+{"id": "h-h01", "kind": "half", "split": "heldout", "question": "How do I apply for a work visa? Is a customer entitled to take their data in a machine-readable form to another provider?", "gold": [["gdpr", "20"]]}
+{"id": "h-h02", "kind": "half", "split": "heldout", "question": "What can a person ask to see about how their own data is being used? What blood alcohol limit applies to drivers?", "gold": [["gdpr", "15"]]}
+{"id": "h-h03", "kind": "half", "split": "heldout", "question": "Which court hears appeals in murder cases? What written log of its processing activities does a controller have to keep?", "gold": [["gdpr", "30"]]}
+{"id": "h-h04", "kind": "half", "split": "heldout", "question": "What must the contract with a vendor that processes data for us contain? How much is the statutory minimum wage per hour?", "gold": [["gdpr", "28"]]}
+{"id": "h-h05", "kind": "half", "split": "heldout", "question": "How many days of paid annual leave is an employee entitled to? From what age can a child agree to an online service without a parent?", "gold": [["gdpr", "8"]]}
+{"id": "h-h06", "kind": "half", "split": "heldout", "question": "How large can the administrative fines for breaking data protection rules be? How is custody of children decided after a divorce in California?", "gold": [["gdpr", "83"]]}
+{"id": "h-h07", "kind": "half", "split": "heldout", "question": "What value added tax rate applies to books? Can an individual claim money for harm caused by unlawful data processing?", "gold": [["gdpr", "82"]]}
+{"id": "h-h08", "kind": "half", "split": "heldout", "question": "Where can somebody complain if they think their data is being mishandled? How do I file for asylum?", "gold": [["gdpr", "77"]]}
+{"id": "h-h09", "kind": "half", "split": "heldout", "question": "What licence is needed to sell alcohol in a restaurant? May a person refuse to receive direct marketing that uses their details?", "gold": [["gdpr", "21"]]}
+{"id": "h-h10", "kind": "half", "split": "heldout", "question": "What does it mean to build privacy into a system from the start? How is unemployment benefit calculated?", "gold": [["gdpr", "25"]]}
+{"id": "h-h11", "kind": "half", "split": "heldout", "question": "What does HIPAA require hospitals to do with patient records? How can a person take back permission they earlier gave for processing?", "gold": [["gdpr", "7"]]}
+{"id": "h-h12", "kind": "half", "split": "heldout", "question": "What risk management process is required for high-risk AI systems? What is the speed limit on a motorway?", "gold": [["eu_ai_act", "9"]]}
+{"id": "h-h13", "kind": "half", "split": "heldout", "question": "Which building permits are needed to add a floor to a house? What quality requirements apply to the training data of high-risk AI?", "gold": [["eu_ai_act", "10"]]}
+{"id": "h-h14", "kind": "half", "split": "heldout", "question": "Do people have to be told that they are talking to a chatbot? What are the rules on double jeopardy in criminal trials?", "gold": [["eu_ai_act", "50"]]}
+{"id": "h-h15", "kind": "half", "split": "heldout", "question": "How long can the police detain a suspect without charge? What must providers of general-purpose AI models document and publish?", "gold": [["eu_ai_act", "53"]]}
+{"id": "h-h16", "kind": "half", "split": "heldout", "question": "What are the basic duties of the seller and the buyer in a sale? What is the procedure for impeaching a president?", "gold": [["bgb", "433"]]}
+{"id": "h-h17", "kind": "half", "split": "heldout", "question": "Which drones may be flown over a city without a permit? When is a purchased item considered to have a material defect?", "gold": [["bgb", "434"]]}
+{"id": "h-h18", "kind": "half", "split": "heldout", "question": "What is the ordinary limitation period for a civil claim? What is the penalty for tax evasion?", "gold": [["bgb", "195"]]}
+{"id": "h-h19", "kind": "half", "split": "heldout", "question": "How is parental leave pay calculated? When is a debtor considered to be in default for paying late?", "gold": [["bgb", "286"]]}
+{"id": "h-h20", "kind": "half", "split": "heldout", "question": "What rate of interest applies to money that is paid late? What rules govern the extradition of a suspect to another country?", "gold": [["bgb", "288"]]}
+{"id": "h-h21", "kind": "half", "split": "heldout", "question": "How are rail passengers compensated for a delayed train? Which people are legally incapable of entering into contracts?", "gold": [["bgb", "104"]]}
+{"id": "h-h22", "kind": "half", "split": "heldout", "question": "Can I get out of a declaration I made because I was mistaken about what I was saying? What safety standards must children's toys meet?", "gold": [["bgb", "119"]]}
+{"id": "h-h23", "kind": "half", "split": "heldout", "question": "How do I appeal a parking ticket? What if someone was tricked or threatened into agreeing to something?", "gold": [["bgb", "123"]]}
