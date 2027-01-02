@@ -23,7 +23,7 @@ from services.ml_executor import run_blocking
 from services.query_cache import get_cached_answer_async, set_cached_answer_async
 from services.tracing import collect_stage_times, trace_rag_step
 from services.document_routing import focus_question, naming_clause, route_to_document
-from services.query_decompose import decompose_for_compare, decompose_general
+from services.query_decompose import decompose_for_compare, decompose_general, split_question
 from services.query_enhance import adaptive_use_hyde, crag_rewrite_query
 from services.reranker import rerank, score_hits
 from services.rrf import rrf_merge
@@ -484,6 +484,12 @@ async def _retrieve_and_rank(
             ranked = hits[: settings.rag_rerank_k]
         return ranked
 
+    # Law search only: that is where splitting was measured, and a document question keeps its scope (D-025).
+    parts = split_question(question) if settings.split_questions_enabled and include_law else [question]
+    if len(parts) > 1:
+        # Each question gets its own search and reranking, so one can't take every place in the context.
+        return _take_in_turn([await _pass(part, hyde=hyde_on) for part in parts], settings.rag_rerank_k)
+
     ranked = await _pass(question, hyde=hyde_on)
     if _apply_confidence_gate(ranked, question):
         return ranked
@@ -496,6 +502,16 @@ async def _retrieve_and_rank(
             if _apply_confidence_gate(retry, question):
                 return retry
     return ranked
+
+
+def _take_in_turn(lists: list[list[dict]], limit: int) -> list[dict]:
+    """The first hit of each list, then the second of each, without repeats, up to the limit."""
+    taken: dict = {}
+    for rank in range(max((len(hits) for hits in lists), default=0)):
+        for hits in lists:
+            if rank < len(hits) and len(taken) < limit:
+                taken.setdefault(hits[rank].get("id"), hits[rank])
+    return list(taken.values())
 
 
 async def _retrieve_multi_query(
